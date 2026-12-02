@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Quiz interativo com as músicas mais ouvidas no Spotify Brasil entre 2017 e 2026. Escute o trecho e adivinhe a música e o artista.">
+  <title>Quiz Top Spotify Brasil (2017 a 2026)</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='4' fill='%23141413'/%3E%3Ccircle cx='12' cy='12' r='7.5' fill='none' stroke='%23f4f1ea' stroke-width='1.8'/%3E%3Ccircle cx='12' cy='12' r='2.4' fill='%230f7b43'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Fraunces:opsz,wght,SOFT,WONK@9..144,700,0,0;9..144,800,0,0&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      if (window.self !== window.top || params.get("embed") === "1") {
+        document.documentElement.classList.add("is-embedded");
+      }
+      if (params.get("theme") === "dark") {
+        document.documentElement.classList.add("theme-dark");
+      }
+    })();
+  </script>
+</head>
+<body>
+  <div class="page-wrap">
+    <div class="quiz-frame">
+      <!-- Cabeçalho de Edição / Masthead -->
+      <header class="masthead">
+        <div class="masthead-brand">
+          <span class="vinyl-mark" aria-hidden="true"></span>
+          <span class="masthead-title">Top Spotify Brasil</span>
+          <span class="masthead-sep" aria-hidden="true">/</span>
+          <span class="masthead-years">2017–2026</span>
+        </div>
+
+        <div class="hud" id="hud" hidden>
+          <div class="hud-metric">
+            <span class="hud-label">Rodada</span>
+            <strong id="hud-round">01/10</strong>
+          </div>
+          <div class="hud-metric hud-metric-score">
+            <span class="hud-label">Pontos</span>
+            <strong id="hud-score">0</strong>
+          </div>
+        </div>
+      </header>
+
+      <!-- Tira de anos e progresso (visível durante a partida) -->
+      <div class="match-strip" id="progress-wrapper" hidden>
+        <progress id="game-progress" class="visually-hidden" max="10" value="0" aria-label="Progresso da partida"></progress>
+        <ol class="years-timeline" id="years-timeline" aria-label="Anos da partida"></ol>
+      </div>
+
+      <main class="stage">
+        <!-- TELA 1: CAPA EDITORIAL -->
+        <section id="screen-intro" class="view view-intro" aria-labelledby="intro-heading">
+          <div class="intro-layout">
+            <div class="intro-editorial">
+              <p class="kicker">Série histórica · 2017 a 2026</p>
+              <h1 id="intro-heading" tabindex="-1">Você reconhece os maiores hits do Spotify Brasil?</h1>
+              <p class="intro-copy">
+                Em 10 rodadas, sorteamos um ano por vez entre 2017 e 2026, tocamos um trecho de uma das músicas mais ouvidas daquele ano e você tenta adivinhar a música e o artista.
+              </p>
+
+              <div class="intro-cta-group">
+                <div class="intro-buttons">
+                  <button type="button" id="btn-start" class="btn btn-primary btn-lg">
+                    <span>Iniciar partida</span>
+                    <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M4 10h12M11 5l5 5-5 5"/>
+                    </svg>
+                  </button>
+                </div>
+
+                <div class="intro-meta-row">
+                  <span class="sound-notice">
+                    <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M3 8v4h3l4 4V4L6 8H3zm10.5-1.5a3.5 3.5 0 0 1 0 7m2.5-9.5a7 7 0 0 1 0 12"/>
+                    </svg>
+                    Verifique se o som está ligado
+                  </span>
+                  <span id="best-score-badge" class="record-badge" hidden></span>
+                </div>
+              </div>
+            </div>
+
+            <aside class="sleeve-notes" aria-label="Regras e pontuação">
+              <div class="sleeve-header">
+                <span>Como funciona</span>
+                <span>10 rodadas</span>
+              </div>
+              <ol class="sleeve-list">
+                <li>
+                  <span class="sleeve-num" aria-hidden="true">01</span>
+                  <div>
+                    <strong>Um ano por rodada</strong>
+                    <p>Cada ano entre 2017 e 2026 aparece uma única vez, em ordem sorteada.</p>
+                  </div>
+                </li>
+                <li>
+                  <span class="sleeve-num" aria-hidden="true">02</span>
+                  <div>
+                    <strong>Trecho de 30 segundos</strong>
+                    <p>Ouça a prévia da música. O relógio só começa quando o som inicia.</p>
+                  </div>
+                </li>
+                <li>
+                  <span class="sleeve-num" aria-hidden="true">03</span>
+                  <div>
+                    <strong>Adivinhe música e artista</strong>
+                    <p>Pequenos erros de digitação são aceitos. Em músicas com feat., basta um artista.</p>
+                  </div>
+                </li>
+              </ol>
+              <dl class="sleeve-points">
+                <div>
+                  <dt>Música</dt>
+                  <dd>+60 pts</dd>
+                </div>
+                <div>
+                  <dt>Artista</dt>
+                  <dd>+40 pts</dd>
+                </div>
+                <div>
+                  <dt>Rapidez</dt>
+                  <dd>até +30</dd>
+                </div>
+              </dl>
+            </aside>
+          </div>
+        </section>
+
+        <!-- TELA 2: SELETOR MECÂNICO DE ANO -->
+        <section id="screen-roulette" class="view view-roulette" aria-labelledby="roulette-heading" hidden>
+          <div class="roulette-top">
+            <span class="mono-tag" id="roulette-round-tag">Rodada 01 de 10</span>
+            <h2 id="roulette-heading" tabindex="-1">Sorteando o ano...</h2>
+          </div>
+
+          <div class="drum-housing" aria-hidden="true">
+            <div class="drum-ticks drum-ticks-left">
+              <span></span><span></span><span class="tick-center"></span><span></span><span></span>
+            </div>
+            <div class="roulette-viewport">
+              <div class="roulette-highlight"></div>
+              <div class="roulette-track" id="roulette-track"></div>
+            </div>
+            <div class="drum-ticks drum-ticks-right">
+              <span></span><span></span><span class="tick-center"></span><span></span><span></span>
+            </div>
+          </div>
+
+          <p class="roulette-status" id="roulette-status" role="status" aria-live="polite">
+            Escolhendo o próximo ano da partida...
+          </p>
+        </section>
+
+        <!-- TELA 3: ESTÚDIO DE ESCUTA E PALPITE -->
+        <section id="screen-round" class="view view-round" aria-labelledby="round-heading" hidden>
+          <div class="round-topbar">
+            <div class="round-title-group">
+              <span class="stamp-year" id="round-year-badge">ANO 2023</span>
+              <h2 id="round-heading" tabindex="-1">Que música é essa?</h2>
+            </div>
+
+            <div class="timer-readout" id="timer-box" aria-live="off">
+              <span class="timer-caption">Tempo</span>
+              <strong id="timer-value">30s</strong>
+            </div>
+          </div>
+
+          <div class="timer-rail" aria-hidden="true">
+            <div class="timer-bar-fill" id="timer-bar-fill"></div>
+          </div>
+
+          <!-- Módulo Físico do Player (Contraste Escuro Tátil) -->
+          <div class="deck-unit" id="player-card">
+            <div class="deck-main">
+              <div class="disc-slot" id="mystery-cover">
+                <img id="cover-img" alt="" width="84" height="84" hidden>
+                <div class="vinyl-disc" id="cover-placeholder" aria-hidden="true">
+                  <div class="vinyl-grooves"></div>
+                  <div class="vinyl-label" id="vinyl-year-label">BR</div>
+                </div>
+              </div>
+
+              <div class="deck-display">
+                <div class="deck-status-row">
+                  <div class="deck-text">
+                    <p class="deck-track" id="player-status-title">Carregando trecho...</p>
+                    <p class="deck-meta" id="player-status-sub">Aguarde um instante</p>
+                  </div>
+                  <div class="vu-meter" id="equalizer" aria-hidden="true">
+                    <span></span><span></span><span></span><span></span><span></span>
+                  </div>
+                </div>
+
+                <div class="deck-scrub-row">
+                  <span class="mono-time" id="audio-current">0:00</span>
+                  <div class="deck-bar-track" id="audio-scrub-track" aria-hidden="true">
+                    <div class="deck-bar-fill" id="audio-bar-fill"></div>
+                  </div>
+                  <span class="mono-time" id="audio-duration">0:30</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="deck-controls">
+              <button type="button" id="btn-play-pause" class="deck-btn deck-btn-primary" disabled>
+                <svg id="icon-play" viewBox="0 0 20 20" width="16" height="16" fill="currentColor" aria-hidden="true">
+                  <path d="M5 4.2l11 5.8-11 5.8V4.2z"/>
+                </svg>
+                <svg id="icon-pause" viewBox="0 0 20 20" width="16" height="16" fill="currentColor" aria-hidden="true" hidden>
+                  <path d="M5 4h3.5v12H5V4zm6.5 0H15v12h-3.5V4z"/>
+                </svg>
+                <span id="play-pause-label">Tocar</span>
+              </button>
+
+              <button type="button" id="btn-replay" class="deck-btn" disabled>
+                <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3.5 10a6.5 6.5 0 1 0 1.9-4.6L3.5 7.2M3.5 3.5v3.7h3.7"/>
+                </svg>
+                <span class="replay-text-full">Voltar ao início</span>
+                <span class="replay-text-short">Início</span>
+              </button>
+
+              <div class="deck-volume">
+                <button type="button" id="btn-mute" class="deck-btn deck-btn-icon" aria-label="Silenciar áudio">
+                  <svg id="icon-vol-on" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 8v4h3l4 4V4L6 8H3zm10.5-1.5a3.5 3.5 0 0 1 0 7"/>
+                  </svg>
+                  <svg id="icon-vol-off" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                    <path d="M3 8v4h3l4 4V4L6 8H3zm10 0l4 4m0-4l-4 4"/>
+                  </svg>
+                </button>
+                <label for="volume-slider" class="visually-hidden">Volume do áudio</label>
+                <input type="range" id="volume-slider" class="volume-slider" min="0" max="1" step="0.05" value="0.8">
+              </div>
+            </div>
+
+            <div id="audio-fallback-banner" class="fallback-banner" hidden>
+              <p>O áudio desta faixa falhou na rede.</p>
+              <button type="button" id="btn-swap-song" class="deck-btn deck-btn-primary">
+                Trocar faixa deste ano
+              </button>
+            </div>
+          </div>
+
+          <!-- Pista / Dica -->
+          <div id="hint-banner" class="hint-strip" role="status" aria-live="polite" hidden></div>
+
+          <!-- Formulário de Palpite -->
+          <form id="guess-form" class="guess-form" novalidate>
+            <div class="fields-row">
+              <div class="form-group">
+                <label for="input-song">Nome da música</label>
+                <div class="combobox-wrap">
+                  <input
+                    type="text"
+                    id="input-song"
+                    name="song"
+                    role="combobox"
+                    aria-autocomplete="list"
+                    aria-expanded="false"
+                    aria-controls="listbox-song"
+                    placeholder="Digite o nome da música..."
+                    autocomplete="off"
+                    autocorrect="off"
+                    spellcheck="false"
+                    enterkeyhint="next"
+                    aria-describedby="song-help"
+                  >
+                  <ul id="listbox-song" class="suggestions-list" role="listbox" aria-label="Sugestões de músicas" hidden></ul>
+                </div>
+                <span id="song-help" class="field-hint">Ignore "Ao Vivo" ou acentos.</span>
+              </div>
+
+              <div class="form-group">
+                <label for="input-artist">Artista ou dupla</label>
+                <div class="combobox-wrap">
+                  <input
+                    type="text"
+                    id="input-artist"
+                    name="artist"
+                    role="combobox"
+                    aria-autocomplete="list"
+                    aria-expanded="false"
+                    aria-controls="listbox-artist"
+                    placeholder="Digite o nome do artista..."
+                    autocomplete="off"
+                    autocorrect="off"
+                    spellcheck="false"
+                    enterkeyhint="done"
+                    aria-describedby="artist-help"
+                  >
+                  <ul id="listbox-artist" class="suggestions-list" role="listbox" aria-label="Sugestões de artistas" hidden></ul>
+                </div>
+                <span id="artist-help" class="field-hint">Se tiver feat., basta um nome.</span>
+              </div>
+            </div>
+
+            <div id="form-error" class="form-error" role="alert" hidden></div>
+
+            <div class="form-actions">
+              <button type="submit" id="btn-submit-guess" class="btn btn-primary">
+                Confirmar palpite
+              </button>
+              <button type="button" id="btn-hint" class="btn btn-secondary">
+                Pedir dica (-20 pts)
+              </button>
+              <button type="button" id="btn-skip" class="btn btn-quiet">
+                Pular faixa
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- TELA 4: RESULTADO FINAL -->
+        <section id="screen-results" class="view view-results" aria-labelledby="results-heading" hidden>
+          <div class="receipt-sheet">
+            <div class="receipt-header">
+              <p class="kicker" id="results-mode-kicker">Resultado final · 10 rodadas</p>
+              <h2 id="results-heading" tabindex="-1">Seu resultado</h2>
+            </div>
+
+            <div class="score-banner">
+              <div class="score-banner-left">
+                <div class="rank-row">
+                  <span class="rank-stamp" id="final-rank-title">Bom de ouvido</span>
+                  <span class="new-record-tag" id="new-record-tag" hidden>Novo recorde</span>
+                </div>
+                <p class="final-summary" id="final-summary"></p>
+              </div>
+              <div class="score-banner-right">
+                <strong id="final-score">0</strong>
+                <span id="final-best-note">pontos totais</span>
+              </div>
+            </div>
+
+            <div class="stats-row">
+              <div class="stat-cell">
+                <span class="stat-label">Músicas</span>
+                <strong id="stat-songs">0/10</strong>
+              </div>
+              <div class="stat-cell">
+                <span class="stat-label">Artistas</span>
+                <strong id="stat-artists">0/10</strong>
+              </div>
+              <div class="stat-cell">
+                <span class="stat-label">Acertos totais</span>
+                <strong id="stat-perfect">0</strong>
+              </div>
+            </div>
+
+            <div class="recap-block">
+              <div class="recap-head">
+                <span>Músicas desta partida</span>
+                <span>Pts</span>
+              </div>
+              <ol id="recap-list" class="recap-list"></ol>
+            </div>
+
+            <div class="results-actions">
+              <button type="button" id="btn-play-again" class="btn btn-primary">
+                Jogar nova partida
+              </button>
+              <button type="button" id="btn-share-result" class="btn btn-secondary">
+                <span id="share-btn-label">Copiar resultado</span>
+              </button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Popup de Revelação da Rodada (Capa Ampliada + Resultado) -->
+  <dialog id="reveal-dialog" class="reveal-dialog" aria-labelledby="reveal-title">
+    <div class="reveal-dialog-inner">
+      <div class="reveal-dialog-header">
+        <span class="stamp-result" id="feedback-badge">Resultado</span>
+        <strong class="feedback-points" id="feedback-points">+0 pts</strong>
+      </div>
+
+      <div class="reveal-dialog-body">
+        <div class="reveal-cover-stage">
+          <div class="reveal-cover-frame" id="reveal-cover-frame">
+            <img id="reveal-cover-img" alt="" width="200" height="200" hidden>
+            <div class="reveal-cover-fallback" id="reveal-cover-fallback" aria-hidden="true">
+              <span id="reveal-cover-year">2023</span>
+            </div>
+          </div>
+          <button type="button" id="btn-modal-audio" class="reveal-audio-pill" hidden>
+            <span id="modal-audio-label">Pausar trecho</span>
+          </button>
+        </div>
+
+        <div class="reveal-info-col">
+          <div class="reveal-card-top">
+            <p class="reveal-rank" id="reveal-rank">#1 mais ouvida em 2023</p>
+            <a id="reveal-spotify-link" class="spotify-link" href="#" target="_blank" rel="noopener noreferrer">
+              Ouvir no Spotify
+              <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6 3h7v7M13 3L5 11"/>
+              </svg>
+            </a>
+          </div>
+
+          <h3 class="reveal-title" id="reveal-title">Título</h3>
+          <p class="reveal-artist" id="reveal-artist">Artista</p>
+
+          <div class="feedback-checks">
+            <div class="check-cell" id="breakdown-song">
+              <span class="check-label">Música</span>
+              <strong class="check-status" id="status-song">Não acertou</strong>
+            </div>
+            <div class="check-cell" id="breakdown-artist">
+              <span class="check-label">Artista</span>
+              <strong class="check-status" id="status-artist">Não acertou</strong>
+            </div>
+          </div>
+
+          <p class="points-detail" id="points-detail" hidden></p>
+        </div>
+      </div>
+
+      <div class="reveal-dialog-footer">
+        <button type="button" id="btn-next-round" class="btn btn-primary btn-lg">
+          Próxima rodada
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <audio id="audio-player" preload="auto"></audio>
+
+  <script src="songs.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

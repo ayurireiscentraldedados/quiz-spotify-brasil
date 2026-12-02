@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Exemplo de Embed em Matéria Editorial</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='4' fill='%23141413'/%3E%3Ccircle cx='12' cy='12' r='7.5' fill='none' stroke='%23f4f1ea' stroke-width='1.8'/%3E%3Ccircle cx='12' cy='12' r='2.4' fill='%230c703c'/%3E%3C/svg%3E">
+  <style>
+    body {
+      margin: 0;
+      padding: clamp(1.25rem, 4vw, 2.5rem) clamp(0.75rem, 3vw, 1rem) 3.5rem;
+      font-family: Georgia, "Times New Roman", serif;
+      background: #ffffff;
+      color: #1c1c1c;
+      line-height: 1.7;
+    }
+    article {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+    h1 {
+      font-size: clamp(1.55rem, 1.2rem + 2vw, 2rem);
+      line-height: 1.2;
+      margin: 0 0 0.75rem;
+      text-wrap: balance;
+    }
+    p.lead {
+      font-size: clamp(1rem, 0.95rem + 0.4vw, 1.15rem);
+      color: #555;
+      margin: 0 0 1.5rem;
+    }
+    .embed-slot {
+      margin: 1.5rem 0;
+    }
+    iframe#spotify-quiz-embed {
+      width: 100%;
+      min-height: 440px;
+      border: 0;
+      display: block;
+      overflow: hidden;
+      transition: height 0.2s ease-out;
+    }
+  </style>
+</head>
+<body>
+  <article>
+    <h1>Dez anos de paradas no streaming brasileiro</h1>
+    <p class="lead">
+      De 2017 a 2026, o sertanejo ao vivo dividiu o topo das listas com o funk paulista, o piseiro e o pagode. Faça o teste abaixo e descubra quantas músicas você reconhece de ouvido.
+    </p>
+
+    <!-- SNIPPET PRONTO PARA EMBEDAR EM QUALQUER SITE -->
+    <div class="embed-slot">
+      <iframe
+        id="spotify-quiz-embed"
+        src="index.html?embed=1"
+        title="Quiz Top Spotify Brasil (2017 a 2026)"
+        scrolling="no"
+        allow="autoplay; clipboard-write"
+      ></iframe>
+      <script>
+        window.addEventListener("message", function (event) {
+          if (!event.data) return;
+          if (event.data.type === "QUIZ_SPOTIFY_RESIZE") {
+            var iframe = document.getElementById("spotify-quiz-embed");
+            if (iframe) iframe.style.height = event.data.height + "px";
+          }
+          if (event.data.type === "QUIZ_SPOTIFY_SCROLL_TO") {
+            var targetIframe = document.getElementById("spotify-quiz-embed");
+            if (targetIframe) {
+              var rect = targetIframe.getBoundingClientRect();
+              var desiredTop = window.scrollY + rect.top + (event.data.offsetTop || 0) - 24;
+              window.scrollTo({ top: Math.max(0, desiredTop), behavior: "smooth" });
+            }
+          }
+          if (event.data.type === "QUIZ_SPOTIFY_EVENT") {
+            console.log("[Quiz Analytics]", event.data);
+          }
+        });
+      </script>
+    </div>
+
+    <p>
+      Os dados do jogo reúnem as músicas mais executadas anualmente no Spotify Brasil ao longo da série histórica.
+    </p>
+  </article>
+</body>
+</html>
