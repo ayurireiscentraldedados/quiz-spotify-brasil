@@ -2133,27 +2133,12 @@ input:focus-visible {
 .opovo-stamp {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  padding: 0.22rem 0.55rem 0.22rem 0.3rem;
+  padding: 0.28rem 0.6rem;
   background-color: var(--paper);
   border: 1.5px solid var(--ink);
   border-radius: var(--radius-xs);
   box-shadow: 2px 2px 0 var(--ink);
   line-height: 1;
-}
-
-.opovo-stamp-tag {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0.18rem 0.32rem;
-  background-color: var(--ink);
-  color: var(--paper);
-  font-family: var(--font-mono);
-  font-size: 0.6rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  border-radius: 2px;
 }
 
 .opovo-wordmark {
