@@ -213,10 +213,10 @@ h2:focus {
   }
 }
 
-/* Em telas estreitas durante o jogo, oculta " / 2017-2026" para manter marca + HUD em 1 única linha */
+/* Em telas estreitas, oculta " / 2017-2026" para manter marca + botão Tela cheia / HUD em 1 única linha */
 @container quiz (max-width: 470px) {
-  .masthead:has(.hud:not([hidden])) .masthead-sep,
-  .masthead:has(.hud:not([hidden])) .masthead-years {
+  .masthead-sep,
+  .masthead-years {
     display: none;
   }
   .hud-label {
@@ -226,6 +226,25 @@ h2:focus {
     content: " pts";
     font-size: 0.7rem;
     color: var(--ink-muted);
+  }
+}
+
+@container quiz (max-width: 355px) {
+  .masthead {
+    padding: 0.55rem 0.65rem;
+    gap: 0.35rem;
+  }
+  .masthead-brand {
+    font-size: 0.68rem;
+    gap: 0.35rem;
+  }
+  .hud-metric {
+    padding: 0.16rem 0.38rem;
+    font-size: 0.7rem;
+  }
+  .masthead-actions,
+  .hud {
+    gap: 0.25rem;
   }
 }
 
@@ -260,6 +279,7 @@ h2:focus {
 }
 
 .fs-btn {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -316,14 +336,20 @@ h2:focus {
   min-width: 30px;
 }
 
+/* Mantém o ícone visualmente alinhado ao HUD no mobile e amplia a área de toque invisível para >= 44px */
 @media (pointer: coarse) {
   .fs-btn {
-    min-height: 36px;
-    padding-inline: 0.5rem;
+    min-height: 30px;
+    padding: 0.2rem 0.48rem;
+  }
+  .fs-btn::after {
+    content: "";
+    position: absolute;
+    inset: -7px -6px;
   }
   .masthead-actions:has(.hud:not([hidden])) .fs-btn {
-    min-width: 36px;
-    padding: 0.25rem;
+    min-width: 30px;
+    padding: 0.2rem 0.34rem;
   }
 }
 
@@ -341,16 +367,31 @@ html.is-fullscreen .page-wrap {
   max-width: 780px;
   width: 100%;
   margin-inline: auto;
-  padding: 1.5rem 1rem 2.5rem;
+  padding: max(0.65rem, env(safe-area-inset-top, 0px)) max(0.5rem, env(safe-area-inset-right, 0px)) max(1.25rem, env(safe-area-inset-bottom, 0px)) max(0.5rem, env(safe-area-inset-left, 0px));
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: flex-start;
+}
+
+@media (min-width: 600px) {
+  html:fullscreen .page-wrap,
+  html.is-fullscreen .page-wrap {
+    padding: 1.5rem 1rem 2.5rem;
+    justify-content: center;
+  }
 }
 
 html:fullscreen .quiz-frame,
 html.is-fullscreen .quiz-frame {
-  box-shadow: 4px 4px 0 var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+@media (min-width: 600px) {
+  html:fullscreen .quiz-frame,
+  html.is-fullscreen .quiz-frame {
+    box-shadow: 4px 4px 0 var(--ink);
+  }
 }
 
 .hud {
