@@ -353,13 +353,25 @@ h2:focus {
   }
 }
 
-/* Aparência centralizada quando em modo Fullscreen nativo (vence especificidade de html.is-embedded) */
+/* Aparência centralizada e rolável em modo Fullscreen (funciona até em <iframe scrolling="no">) */
 html:fullscreen,
+html.is-fullscreen {
+  background-color: var(--canvas);
+  height: 100%;
+  overflow: hidden;
+}
+
 html:fullscreen body,
-html.is-fullscreen,
 html.is-fullscreen body {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
   background-color: var(--canvas);
   overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
 }
 
 html:fullscreen .page-wrap,
@@ -367,23 +379,22 @@ html.is-fullscreen .page-wrap {
   max-width: 780px;
   width: 100%;
   margin-inline: auto;
-  padding: max(0.65rem, env(safe-area-inset-top, 0px)) max(0.5rem, env(safe-area-inset-right, 0px)) max(1.25rem, env(safe-area-inset-bottom, 0px)) max(0.5rem, env(safe-area-inset-left, 0px));
-  min-height: 100dvh;
+  padding: max(0.65rem, env(safe-area-inset-top, 0px)) max(0.5rem, env(safe-area-inset-right, 0px)) max(2rem, env(safe-area-inset-bottom, 0px)) max(0.5rem, env(safe-area-inset-left, 0px));
+  min-height: 100%;
   display: flex;
   flex-direction: column;
-  justify-content: flex-start;
 }
 
 @media (min-width: 600px) {
   html:fullscreen .page-wrap,
   html.is-fullscreen .page-wrap {
     padding: 1.5rem 1rem 2.5rem;
-    justify-content: center;
   }
 }
 
 html:fullscreen .quiz-frame,
 html.is-fullscreen .quiz-frame {
+  margin-block: auto;
   box-shadow: 3px 3px 0 var(--ink);
 }
 
