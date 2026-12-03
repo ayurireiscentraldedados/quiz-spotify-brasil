@@ -136,6 +136,7 @@
 
   // ---------- Storage seguro (compatível com iframes restritos) ----------
   const STORAGE_BEST_KEY = "arquivo_musical_br_best_v1";
+  const STORAGE_PLAYED_KEY = "arquivo_musical_br_played_v1";
 
   function storageGet(key) {
     try {
@@ -151,6 +152,37 @@
     } catch {
       // Ignora em iframes com storage bloqueado
     }
+  }
+
+  // Cache persistente de músicas já sorteadas por ano (evita repetição entre partidas e reloads)
+  let playedSongsCache = (() => {
+    const raw = storageGet(STORAGE_PLAYED_KEY);
+    if (!raw) return {};
+    try {
+      const parsed = JSON.parse(raw);
+      return parsed && typeof parsed === "object" ? parsed : {};
+    } catch {
+      return {};
+    }
+  })();
+
+  function savePlayedCache() {
+    try {
+      storageSet(STORAGE_PLAYED_KEY, JSON.stringify(playedSongsCache));
+    } catch {
+      // Ignora
+    }
+  }
+
+  function markSongAsPlayed(song) {
+    const yearKey = String(song.year);
+    const titleKey = normalizeText(song.cleanTitle);
+    const list = Array.isArray(playedSongsCache[yearKey]) ? playedSongsCache[yearKey] : [];
+    if (!list.includes(titleKey)) {
+      list.push(titleKey);
+    }
+    playedSongsCache[yearKey] = list;
+    savePlayedCache();
   }
 
   function buildSpotifySearchUrl(song) {
@@ -995,10 +1027,33 @@
 
   // ---------- Fluxo do Jogo ----------
   function pickSongForYear(year, excludeTitles = new Set()) {
-    const pool = catalog.filter((s) => s.year === year && !excludeTitles.has(normalizeText(s.cleanTitle)));
-    const fallbackPool = catalog.filter((s) => s.year === year);
-    const chosenPool = pool.length ? pool : fallbackPool;
-    return chosenPool[Math.floor(Math.random() * chosenPool.length)];
+    const yearKey = String(year);
+    const allForYear = catalog.filter((s) => s.year === year);
+    const playedList = Array.isArray(playedSongsCache[yearKey]) ? playedSongsCache[yearKey] : [];
+    const playedSet = new Set(playedList);
+
+    // 1. Tenta pegar músicas ainda não jogadas nesse ano (nem na partida atual)
+    let pool = allForYear.filter((s) => {
+      const key = normalizeText(s.cleanTitle);
+      return !playedSet.has(key) && !excludeTitles.has(key);
+    });
+
+    // 2. Se todas as músicas desse ano já foram jogadas, reinicia o ciclo do ano evitando repetir a última imediatamente
+    if (!pool.length) {
+      const lastPlayed = playedList[playedList.length - 1] || "";
+      playedSongsCache[yearKey] = [];
+      savePlayedCache();
+
+      pool = allForYear.filter((s) => {
+        const key = normalizeText(s.cleanTitle);
+        return key !== lastPlayed && !excludeTitles.has(key);
+      });
+    }
+
+    const chosenPool = pool.length ? pool : allForYear;
+    const chosen = chosenPool[Math.floor(Math.random() * chosenPool.length)];
+    markSongAsPlayed(chosen);
+    return chosen;
   }
 
   function startNewGame() {
