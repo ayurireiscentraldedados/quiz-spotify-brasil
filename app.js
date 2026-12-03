@@ -1425,7 +1425,7 @@
   function showFinalResults() {
     stopAudio();
     stopTimer();
-    shareBtnLabel.textContent = "Copiar resultado";
+    shareBtnLabel.textContent = "Salvar imagem";
     showScreen("results");
 
     const songsRight = state.history.filter((h) => h.songHit).length;
@@ -1510,61 +1510,402 @@
     notifyEmbedHeight();
   }
 
-  function buildShareText() {
-    const blocks = state.history
-      .map((h) => {
-        if (h.songHit && h.artistHit) return "■";
-        if (h.songHit || h.artistHit) return "▨";
-        return "□";
-      })
-      .join(" ");
-
-    const perfects = state.history.filter((h) => h.songHit && h.artistHit).length;
-
-    return [
-      "Quiz Top Spotify Brasil (2017–2026)",
-      `Pontuação: ${state.score} pts (${perfects}/${TOTAL_ROUNDS} acertos totais)`,
-      blocks,
-      "Central de Dados OPOVO+"
-    ].join("\n");
+  // ---------- Geração da Imagem do Resultado (Canvas 1080x1350 para print/compartilhamento) ----------
+  function drawRoundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
   }
 
-  async function copyToClipboard(text) {
-    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
-      try {
-        await navigator.clipboard.writeText(text);
-        return true;
-      } catch {
-        // Tenta fallback via textarea
-      }
+  function truncateCanvasText(ctx, text, maxWidth) {
+    if (ctx.measureText(text).width <= maxWidth) return text;
+    let out = text;
+    while (out.length > 1 && ctx.measureText(`${out}…`).width > maxWidth) {
+      out = out.slice(0, -1);
     }
+    return `${out}…`;
+  }
+
+  async function renderResultCardBlob() {
+    if (document.fonts && document.fonts.ready) {
+      await document.fonts.ready;
+    }
+
+    const isDark = document.documentElement.classList.contains("theme-dark");
+    const pal = isDark
+      ? {
+          canvas: "#121210",
+          paper: "#1b1b18",
+          inset: "#242420",
+          field: "#141412",
+          ink: "#f3f0e8",
+          soft: "#c7c3b8",
+          muted: "#989387",
+          rule: "#3a3934",
+          green: "#24a860",
+          amber: "#e2a23b",
+          orange: "#f48c36"
+        }
+      : {
+          canvas: "#eae4d7",
+          paper: "#faf7f0",
+          inset: "#f0ebe0",
+          field: "#ffffff",
+          ink: "#141413",
+          soft: "#45433e",
+          muted: "#6b6860",
+          rule: "#d4cdc0",
+          green: "#0c703c",
+          amber: "#9e5800",
+          orange: "#e87722"
+        };
+
+    const W = 1080;
+    const H = 1350;
+    const canvas = document.createElement("canvas");
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext("2d");
+
+    // Fundo da página
+    ctx.fillStyle = pal.canvas;
+    ctx.fillRect(0, 0, W, H);
+
+    // Moldura editorial principal com sombra sólida
+    const cardX = 56;
+    const cardY = 52;
+    const cardW = W - 112;
+    const cardH = H - 104;
+
+    ctx.fillStyle = pal.ink;
+    drawRoundRect(ctx, cardX + 8, cardY + 8, cardW, cardH, 20);
+    ctx.fill();
+
+    ctx.fillStyle = pal.paper;
+    ctx.strokeStyle = pal.ink;
+    ctx.lineWidth = 3;
+    drawRoundRect(ctx, cardX, cardY, cardW, cardH, 20);
+    ctx.fill();
+    ctx.stroke();
+
+    // Cabeçalho (Masthead)
+    const headH = 78;
+    ctx.save();
+    drawRoundRect(ctx, cardX, cardY, cardW, cardH, 20);
+    ctx.clip();
+    ctx.fillStyle = pal.inset;
+    ctx.fillRect(cardX, cardY, cardW, headH);
+    ctx.restore();
+
+    ctx.beginPath();
+    ctx.moveTo(cardX, cardY + headH);
+    ctx.lineTo(cardX + cardW, cardY + headH);
+    ctx.strokeStyle = pal.ink;
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    // Ícone de vinil no cabeçalho
+    const vx = cardX + 46;
+    const vy = cardY + headH / 2;
+    ctx.beginPath();
+    ctx.arc(vx, vy, 13, 0, Math.PI * 2);
+    ctx.fillStyle = pal.ink;
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(vx, vy, 6, 0, Math.PI * 2);
+    ctx.fillStyle = pal.green;
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(vx, vy, 2.5, 0, Math.PI * 2);
+    ctx.fillStyle = pal.paper;
+    ctx.fill();
+
+    ctx.fillStyle = pal.ink;
+    ctx.font = '700 22px "IBM Plex Mono", monospace';
+    ctx.textBaseline = "middle";
+    ctx.fillText("TOP SPOTIFY BRASIL / 2017–2026", cardX + 72, vy + 1);
+
+    // Conteúdo principal
+    const padX = cardX + 48;
+    const innerW = cardW - 96;
+    let curY = cardY + headH + 44;
+
+    ctx.fillStyle = pal.green;
+    ctx.font = '700 20px "IBM Plex Mono", monospace';
+    ctx.textBaseline = "top";
+    ctx.fillText("RESULTADO FINAL · 10 RODADAS", padX, curY);
+    curY += 34;
+
+    ctx.fillStyle = pal.ink;
+    ctx.font = '800 50px "Fraunces", Georgia, serif';
+    ctx.fillText("Seu resultado", padX, curY);
+    curY += 74;
+
+    // Banner de pontuação
+    const bannerH = 152;
+    ctx.fillStyle = pal.inset;
+    ctx.strokeStyle = pal.ink;
+    ctx.lineWidth = 2.5;
+    drawRoundRect(ctx, padX, curY, innerW, bannerH, 14);
+    ctx.fill();
+    ctx.stroke();
+
+    // Carimbo de nível
+    const rankText = (finalRankTitle.textContent || "Bom de ouvido").toUpperCase();
+    ctx.font = '700 18px "IBM Plex Mono", monospace';
+    const rankW = ctx.measureText(rankText).width + 28;
+    ctx.fillStyle = pal.ink;
+    drawRoundRect(ctx, padX + 26, curY + 26, rankW, 34, 6);
+    ctx.fill();
+    ctx.fillStyle = pal.paper;
+    ctx.textBaseline = "middle";
+    ctx.fillText(rankText, padX + 40, curY + 44);
+
+    // Resumo à esquerda
+    ctx.fillStyle = pal.soft;
+    ctx.font = '400 21px "DM Sans", sans-serif';
+    ctx.textBaseline = "top";
+    const summaryText = finalSummary.textContent || "";
+    ctx.fillText(truncateCanvasText(ctx, summaryText, innerW - 290), padX + 26, curY + 78);
+
+    // Pontuação grande à direita
+    ctx.fillStyle = pal.green;
+    ctx.font = '800 72px "Fraunces", Georgia, serif';
+    ctx.textAlign = "right";
+    ctx.fillText(String(state.score), padX + innerW - 26, curY + 26);
+
+    ctx.fillStyle = pal.muted;
+    ctx.font = '600 17px "IBM Plex Mono", monospace';
+    ctx.fillText("PONTOS TOTAIS", padX + innerW - 26, curY + 108);
+    ctx.textAlign = "left";
+
+    curY += bannerH + 22;
+
+    // 3 caixas de estatísticas
+    const songsRight = state.history.filter((h) => h.songHit).length;
+    const artistsRight = state.history.filter((h) => h.artistHit).length;
+    const perfects = state.history.filter((h) => h.songHit && h.artistHit).length;
+    const stats = [
+      { label: "MÚSICAS", val: `${songsRight}/${TOTAL_ROUNDS}` },
+      { label: "ARTISTAS", val: `${artistsRight}/${TOTAL_ROUNDS}` },
+      { label: "ACERTOS TOTAIS", val: String(perfects) }
+    ];
+    const statGap = 16;
+    const statW = (innerW - statGap * 2) / 3;
+    const statH = 86;
+
+    stats.forEach((st, i) => {
+      const sx = padX + i * (statW + statGap);
+      ctx.fillStyle = pal.field;
+      ctx.strokeStyle = pal.rule;
+      ctx.lineWidth = 2;
+      drawRoundRect(ctx, sx, curY, statW, statH, 10);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = pal.muted;
+      ctx.font = '600 15px "IBM Plex Mono", monospace';
+      ctx.fillText(st.label, sx + statW / 2, curY + 16);
+
+      ctx.fillStyle = pal.ink;
+      ctx.font = '700 32px "IBM Plex Mono", monospace';
+      ctx.fillText(st.val, sx + statW / 2, curY + 42);
+    });
+    ctx.textAlign = "left";
+    curY += statH + 24;
+
+    // Lista das 10 rodadas
+    const rowH = 51;
+    const tableHeadH = 40;
+    const tableH = tableHeadH + state.history.length * rowH;
+
+    ctx.fillStyle = pal.field;
+    ctx.strokeStyle = pal.ink;
+    ctx.lineWidth = 2.5;
+    drawRoundRect(ctx, padX, curY, innerW, tableH, 10);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.save();
+    drawRoundRect(ctx, padX, curY, innerW, tableH, 10);
+    ctx.clip();
+    ctx.fillStyle = pal.inset;
+    ctx.fillRect(padX, curY, innerW, tableHeadH);
+    ctx.restore();
+
+    ctx.beginPath();
+    ctx.moveTo(padX, curY + tableHeadH);
+    ctx.lineTo(padX + innerW, curY + tableHeadH);
+    ctx.strokeStyle = pal.ink;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.fillStyle = pal.soft;
+    ctx.font = '700 16px "IBM Plex Mono", monospace';
+    ctx.textBaseline = "middle";
+    ctx.fillText("MÚSICAS DESTA PARTIDA", padX + 20, curY + tableHeadH / 2 + 1);
+    ctx.textAlign = "right";
+    ctx.fillText("PTS", padX + innerW - 20, curY + tableHeadH / 2 + 1);
+    ctx.textAlign = "left";
+
+    state.history.forEach((item, idx) => {
+      const ry = curY + tableHeadH + idx * rowH;
+      if (idx > 0) {
+        ctx.beginPath();
+        ctx.moveTo(padX, ry);
+        ctx.lineTo(padX + innerW, ry);
+        ctx.strokeStyle = pal.rule;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+
+      // Indicador visual (verde = acertou tudo, âmbar = parcial, cinza = erro)
+      const dotColor = item.songHit && item.artistHit ? pal.green : item.songHit || item.artistHit ? pal.amber : pal.rule;
+      ctx.beginPath();
+      ctx.arc(padX + 24, ry + rowH / 2, 6, 0, Math.PI * 2);
+      ctx.fillStyle = dotColor;
+      ctx.fill();
+
+      // Ano e posição
+      ctx.fillStyle = pal.green;
+      ctx.font = '700 17px "IBM Plex Mono", monospace';
+      const yrTag = `${item.year} #${item.rank}`;
+      ctx.fillText(yrTag, padX + 44, ry + rowH / 2 + 1);
+
+      // Título + Artista
+      ctx.fillStyle = pal.ink;
+      ctx.font = '700 20px "DM Sans", sans-serif';
+      const labelStr = `${item.title} · ${item.artistDisplay}`;
+      ctx.fillText(truncateCanvasText(ctx, labelStr, innerW - 265), padX + 148, ry + rowH / 2 + 1);
+
+      // Pontos
+      ctx.textAlign = "right";
+      ctx.fillStyle = item.points > 0 ? pal.green : pal.muted;
+      ctx.font = '700 19px "IBM Plex Mono", monospace';
+      ctx.fillText(`+${item.points}`, padX + innerW - 20, ry + rowH / 2 + 1);
+      ctx.textAlign = "left";
+    });
+
+    // Rodapé com Créditos ("Desenvolvido pela" + Selo Retrô CENTRAL DE DADOS OPOVO+)
+    const footH = 112;
+    const footY = cardY + cardH - footH;
+
+    ctx.save();
+    drawRoundRect(ctx, cardX, cardY, cardW, cardH, 20);
+    ctx.clip();
+    ctx.fillStyle = pal.inset;
+    ctx.fillRect(cardX, footY, cardW, footH);
+    ctx.restore();
+
+    ctx.beginPath();
+    ctx.moveTo(cardX, footY);
+    ctx.lineTo(cardX + cardW, footY);
+    ctx.strokeStyle = pal.ink;
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    // Texto "DESENVOLVIDO PELA"
+    ctx.fillStyle = pal.muted;
+    ctx.font = '600 16px "IBM Plex Mono", monospace';
+    ctx.textAlign = "center";
+    ctx.textBaseline = "top";
+    ctx.fillText("DESENVOLVIDO PELA", cardX + cardW / 2, footY + 16);
+
+    // Selo retrô CENTRAL DE DADOS OPOVO+
+    const mainLogo = "CENTRAL DE DADOS OPOVO";
+    const plusChar = "+";
+    ctx.font = '700 30px "Barlow Condensed", "Arial Narrow", sans-serif';
+    const mainW = ctx.measureText(mainLogo).width;
+    const plusW = ctx.measureText(plusChar).width;
+    const stampW = mainW + plusW + 44;
+    const stampH = 48;
+    const stampX = cardX + (cardW - stampW) / 2;
+    const stampY = footY + 46;
+
+    // Sombra sólida do selo
+    ctx.fillStyle = pal.ink;
+    drawRoundRect(ctx, stampX + 4, stampY + 4, stampW, stampH, 6);
+    ctx.fill();
+
+    // Caixa do selo
+    ctx.fillStyle = pal.paper;
+    ctx.strokeStyle = pal.ink;
+    ctx.lineWidth = 2.5;
+    drawRoundRect(ctx, stampX, stampY, stampW, stampH, 6);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = pal.ink;
+    ctx.fillText(mainLogo, stampX + 20, stampY + stampH / 2 + 1);
+    ctx.fillStyle = pal.orange;
+    ctx.fillText(plusChar, stampX + 20 + mainW + 2, stampY + stampH / 2 + 1);
+
+    return new Promise((resolve) => {
+      canvas.toBlob((blob) => resolve(blob), "image/png");
+    });
+  }
+
+  async function saveResultImage() {
+    btnShareResult.disabled = true;
+    shareBtnLabel.textContent = "Gerando imagem...";
+
     try {
-      const ta = document.createElement("textarea");
-      ta.value = text;
-      ta.setAttribute("readonly", "");
-      ta.style.position = "fixed";
-      ta.style.opacity = "0";
-      document.body.appendChild(ta);
-      ta.select();
-      const ok = document.execCommand("copy");
-      document.body.removeChild(ta);
-      return ok;
+      const blob = await renderResultCardBlob();
+      if (!blob) throw new Error("Falha ao gerar PNG");
+
+      const fileName = "resultado-quiz-spotify-brasil.png";
+      const file = new File([blob], fileName, { type: "image/png" });
+
+      // Em celulares com Web Share API de arquivos, oferece compartilhamento nativo direto (WhatsApp/Stories)
+      const isTouch = window.matchMedia("(pointer: coarse)").matches;
+      if (isTouch && navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({
+            files: [file],
+            title: "Quiz Top Spotify Brasil",
+            text: `Fiz ${state.score} pontos no Quiz Top Spotify Brasil (Central de Dados OPOVO+)`
+          });
+          shareBtnLabel.textContent = "Compartilhado!";
+          return;
+        } catch (err) {
+          if (err && err.name === "AbortError") {
+            shareBtnLabel.textContent = "Salvar imagem";
+            return;
+          }
+        }
+      }
+
+      // Download direto do PNG (desktop e fallback mobile)
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      shareBtnLabel.textContent = "Imagem salva!";
     } catch {
-      return false;
+      shareBtnLabel.textContent = "Erro ao gerar imagem";
+    } finally {
+      btnShareResult.disabled = false;
+      setTimeout(() => {
+        shareBtnLabel.textContent = "Salvar imagem";
+      }, 2500);
     }
   }
 
   // ---------- Eventos ----------
   btnStart.addEventListener("click", startNewGame);
   btnPlayAgain.addEventListener("click", startNewGame);
-
-  btnShareResult.addEventListener("click", async () => {
-    const ok = await copyToClipboard(buildShareText());
-    shareBtnLabel.textContent = ok ? "Resultado copiado!" : "Indisponível neste navegador";
-    setTimeout(() => {
-      shareBtnLabel.textContent = "Copiar resultado";
-    }, 2400);
-  });
+  btnShareResult.addEventListener("click", saveResultImage);
 
   refreshIntroMeta();
 
