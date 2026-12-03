@@ -18,7 +18,12 @@
     results: document.getElementById("screen-results")
   };
 
-  // HUD
+  // HUD & Tela Cheia
+  const btnFullscreen = document.getElementById("btn-fullscreen");
+  const iconFsEnter = document.getElementById("icon-fs-enter");
+  const iconFsExit = document.getElementById("icon-fs-exit");
+  const fsLabelFull = document.getElementById("fs-label-full");
+  const fsLabelShort = document.getElementById("fs-label-short");
   const hud = document.getElementById("hud");
   const hudRound = document.getElementById("hud-round");
   const hudScore = document.getElementById("hud-score");
@@ -384,6 +389,9 @@
     if (wrap) ro.observe(wrap);
   }
   window.addEventListener("load", notifyEmbedHeight);
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(notifyEmbedHeight);
+  }
 
   // ---------- Utilidades ----------
   function shuffle(array, rng = Math.random) {
@@ -1901,6 +1909,62 @@
       }, 2500);
     }
   }
+
+  // ---------- Tela Cheia (Fullscreen API + fallback para nova aba em iOS/iframes restritos) ----------
+  function isInFullscreen() {
+    return Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+  }
+
+  function syncFullscreenUI() {
+    const active = isInFullscreen();
+    iconFsEnter.toggleAttribute("hidden", active);
+    iconFsExit.toggleAttribute("hidden", !active);
+    fsLabelFull.textContent = active ? "Sair da tela cheia" : "Melhor em tela cheia";
+    fsLabelShort.textContent = active ? "Sair" : "Tela cheia";
+    btnFullscreen.setAttribute("aria-label", active ? "Sair da tela cheia" : "Abrir em tela cheia");
+    btnFullscreen.setAttribute("title", active ? "Sair da tela cheia" : "Melhor jogar em tela cheia");
+  }
+
+  async function toggleFullscreen() {
+    const root = document.documentElement;
+    try {
+      if (isInFullscreen()) {
+        if (document.exitFullscreen) {
+          await document.exitFullscreen();
+        } else if (document.webkitExitFullscreen) {
+          document.webkitExitFullscreen();
+        }
+        return;
+      }
+
+      if (root.requestFullscreen) {
+        await root.requestFullscreen();
+        return;
+      }
+      if (root.webkitRequestFullscreen) {
+        root.webkitRequestFullscreen();
+        return;
+      }
+      throw new Error("Fullscreen API indisponível");
+    } catch {
+      // Fallback (ex.: iPhone Safari ou CMS sem allowfullscreen): abre o quiz em tela cheia numa nova aba
+      if (window.self !== window.top) {
+        const url = new URL(window.location.href);
+        url.searchParams.delete("embed");
+        window.open(url.toString(), "_blank", "noopener,noreferrer");
+      }
+    }
+  }
+
+  btnFullscreen.addEventListener("click", toggleFullscreen);
+  document.addEventListener("fullscreenchange", () => {
+    syncFullscreenUI();
+    notifyEmbedHeight();
+  });
+  document.addEventListener("webkitfullscreenchange", () => {
+    syncFullscreenUI();
+    notifyEmbedHeight();
+  });
 
   // ---------- Eventos ----------
   btnStart.addEventListener("click", startNewGame);

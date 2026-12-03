@@ -246,11 +246,110 @@ h2:focus {
   font-weight: 600;
 }
 
-.hud {
+.masthead-actions {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
   margin-inline-start: auto;
+}
+
+@container quiz (min-width: 520px) {
+  .masthead-actions {
+    gap: 0.5rem;
+  }
+}
+
+.fs-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.38rem;
+  min-height: 28px;
+  padding: 0.22rem 0.55rem;
+  background-color: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--ink);
+  border-radius: var(--radius-xs);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.fs-btn:hover {
+  background-color: var(--ink);
+  color: var(--paper);
+}
+
+.fs-btn:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+
+.fs-label-full {
+  display: none;
+}
+
+.fs-label-short {
+  display: inline;
+}
+
+@container quiz (min-width: 490px) {
+  .fs-label-full {
+    display: inline;
+  }
+  .fs-label-short {
+    display: none;
+  }
+}
+
+/* Durante o jogo (quando o HUD está visível), o botão vira ícone compacto ao lado esquerdo de Rodada */
+.masthead-actions:has(.hud:not([hidden])) .fs-label-full,
+.masthead-actions:has(.hud:not([hidden])) .fs-label-short {
+  display: none;
+}
+
+.masthead-actions:has(.hud:not([hidden])) .fs-btn {
+  padding: 0.24rem 0.38rem;
+  min-width: 30px;
+}
+
+@media (pointer: coarse) {
+  .fs-btn {
+    min-height: 36px;
+    padding-inline: 0.5rem;
+  }
+  .masthead-actions:has(.hud:not([hidden])) .fs-btn {
+    min-width: 36px;
+    padding: 0.25rem;
+  }
+}
+
+/* Aparência centralizada quando em modo Fullscreen nativo */
+:fullscreen {
+  background-color: var(--canvas);
+  overflow-y: auto;
+}
+
+:fullscreen .page-wrap {
+  max-width: 780px;
+  padding: 1.5rem 1rem 2.5rem;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+:fullscreen .quiz-frame {
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+.hud {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
 }
 
 @container quiz (min-width: 520px) {

@@ -34,14 +34,27 @@
           <span class="masthead-years">2017–2026</span>
         </div>
 
-        <div class="hud" id="hud" hidden>
-          <div class="hud-metric">
-            <span class="hud-label">Rodada</span>
-            <strong id="hud-round">01/10</strong>
-          </div>
-          <div class="hud-metric hud-metric-score">
-            <span class="hud-label">Pontos</span>
-            <strong id="hud-score">0</strong>
+        <div class="masthead-actions">
+          <button type="button" id="btn-fullscreen" class="fs-btn" aria-label="Abrir em tela cheia" title="Melhor jogar em tela cheia">
+            <svg id="icon-fs-enter" viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 7.5V3h4.5M12.5 3H17v4.5M17 12.5V17h-4.5M7.5 17H3v-4.5"/>
+            </svg>
+            <svg id="icon-fs-exit" viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+              <path d="M7.5 3v4.5H3M17 7.5h-4.5V3M12.5 17v-4.5H17M3 12.5h4.5V17"/>
+            </svg>
+            <span class="fs-label-full" id="fs-label-full">Melhor em tela cheia</span>
+            <span class="fs-label-short" id="fs-label-short">Tela cheia</span>
+          </button>
+
+          <div class="hud" id="hud" hidden>
+            <div class="hud-metric">
+              <span class="hud-label">Rodada</span>
+              <strong id="hud-round">01/10</strong>
+            </div>
+            <div class="hud-metric hud-metric-score">
+              <span class="hud-label">Pontos</span>
+              <strong id="hud-score">0</strong>
+            </div>
           </div>
         </div>
       </header>
