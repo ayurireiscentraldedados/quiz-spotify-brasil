@@ -1917,6 +1917,7 @@
 
   function syncFullscreenUI() {
     const active = isInFullscreen();
+    document.documentElement.classList.toggle("is-fullscreen", active);
     iconFsEnter.toggleAttribute("hidden", active);
     iconFsExit.toggleAttribute("hidden", !active);
     fsLabelFull.textContent = active ? "Sair da tela cheia" : "Melhor em tela cheia";

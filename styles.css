@@ -327,14 +327,20 @@ h2:focus {
   }
 }
 
-/* Aparência centralizada quando em modo Fullscreen nativo */
-:fullscreen {
+/* Aparência centralizada quando em modo Fullscreen nativo (vence especificidade de html.is-embedded) */
+html:fullscreen,
+html:fullscreen body,
+html.is-fullscreen,
+html.is-fullscreen body {
   background-color: var(--canvas);
   overflow-y: auto;
 }
 
-:fullscreen .page-wrap {
+html:fullscreen .page-wrap,
+html.is-fullscreen .page-wrap {
   max-width: 780px;
+  width: 100%;
+  margin-inline: auto;
   padding: 1.5rem 1rem 2.5rem;
   min-height: 100dvh;
   display: flex;
@@ -342,7 +348,8 @@ h2:focus {
   justify-content: center;
 }
 
-:fullscreen .quiz-frame {
+html:fullscreen .quiz-frame,
+html.is-fullscreen .quiz-frame {
   box-shadow: 4px 4px 0 var(--ink);
 }
 
