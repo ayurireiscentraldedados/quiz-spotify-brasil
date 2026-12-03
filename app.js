@@ -923,7 +923,9 @@
     hud.hidden = !inGame;
     progressWrapper.hidden = !inGame;
 
-    if (window.self === window.top) {
+    if (isInFullscreen()) {
+      document.body.scrollTo({ top: 0, behavior: "smooth" });
+    } else if (window.self === window.top) {
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
