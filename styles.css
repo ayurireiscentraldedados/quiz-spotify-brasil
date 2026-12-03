@@ -385,6 +385,13 @@ html.is-fullscreen .page-wrap {
   flex-direction: column;
 }
 
+@media (pointer: coarse) {
+  html:fullscreen .page-wrap,
+  html.is-fullscreen .page-wrap {
+    padding-bottom: 42dvh;
+  }
+}
+
 @media (min-width: 600px) {
   html:fullscreen .page-wrap,
   html.is-fullscreen .page-wrap {
@@ -1525,7 +1532,10 @@ input:focus-visible {
 
 @media (pointer: coarse) {
   .suggestions-list {
-    max-height: 198px;
+    top: auto;
+    bottom: calc(100% + 6px);
+    max-height: 210px;
+    box-shadow: 4px -4px 0 rgba(20, 20, 19, 0.9);
   }
 }
 

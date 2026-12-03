@@ -674,10 +674,10 @@
     input.addEventListener("focus", () => {
       if (input.value.trim()) render(input.value);
 
-      // Em telas touch, posiciona o campo acima do teclado virtual confortavelmente
+      // Em telas touch, posiciona o campo em área confortável quando o teclado virtual sobe
       if (window.matchMedia("(pointer: coarse)").matches) {
         setTimeout(() => {
-          if (window.self === window.top) {
+          if (isInFullscreen() || window.self === window.top) {
             input.scrollIntoView({ block: "center", behavior: "smooth" });
           } else {
             const rect = input.getBoundingClientRect();
