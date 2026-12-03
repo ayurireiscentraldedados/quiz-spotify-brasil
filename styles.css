@@ -1554,7 +1554,7 @@ input:focus-visible {
     margin-block-end: 1.1rem;
   }
   .reveal-dialog-body {
-    grid-template-columns: 184px 1fr;
+    grid-template-columns: 190px 1fr;
     gap: 1.35rem;
     margin-block-end: 1.15rem;
   }
@@ -1562,28 +1562,32 @@ input:focus-visible {
 
 .reveal-cover-stage {
   display: flex;
-  flex-direction: row;
+  flex-direction: column;
   align-items: center;
-  justify-content: flex-start;
-  gap: 0.85rem;
+  justify-content: center;
+  padding: 0.75rem;
+  border-radius: var(--radius-md);
+  background-color: var(--paper-inset);
+  border: 1px solid var(--rule);
 }
 
 @media (min-width: 520px) {
   .reveal-cover-stage {
-    flex-direction: column;
-    justify-content: center;
-    gap: 0.55rem;
+    padding: 0;
+    background-color: transparent;
+    border: none;
   }
 }
 
 .reveal-cover-frame {
-  width: 112px;
+  position: relative;
+  width: min(216px, 64vw);
   flex-shrink: 0;
   max-width: 100%;
   aspect-ratio: 1;
   border-radius: var(--radius-sm);
   border: 1.5px solid var(--ink);
-  box-shadow: 3px 3px 0 var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
   overflow: hidden;
   background-color: var(--deck-bg);
   display: flex;
@@ -1593,8 +1597,7 @@ input:focus-visible {
 
 @media (min-width: 520px) {
   .reveal-cover-frame {
-    width: 184px;
-    box-shadow: 4px 4px 0 var(--ink);
+    width: 190px;
   }
 }
 
@@ -1653,23 +1656,29 @@ input:focus-visible {
 }
 
 .reveal-audio-pill {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
   font-family: var(--font-mono);
   font-size: 0.72rem;
-  font-weight: 600;
-  padding: 0.3rem 0.65rem;
+  font-weight: 700;
+  padding: 0.35rem 0.65rem;
+  min-height: 34px;
   border-radius: var(--radius-xs);
-  border: 1px solid var(--rule-strong);
-  background-color: var(--paper-inset);
-  color: var(--ink);
+  border: 1.5px solid var(--ink);
+  background-color: rgba(20, 20, 19, 0.9);
+  color: #faf7f0;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.35);
   cursor: pointer;
 }
 
 .reveal-audio-pill:hover {
-  background-color: var(--paper-hover);
+  background-color: var(--green);
+  color: #ffffff;
 }
 
 .reveal-audio-pill:focus-visible {
-  outline: 2px solid var(--green);
+  outline: 2px solid var(--deck-led);
   outline-offset: 2px;
 }
 
@@ -2160,9 +2169,12 @@ input:focus-visible {
   }
 
   .deck-btn,
-  .reveal-audio-pill,
   .suggestion-option {
     min-height: 44px;
+  }
+
+  .reveal-audio-pill {
+    min-height: 38px;
   }
 
   .deck-btn-icon {
