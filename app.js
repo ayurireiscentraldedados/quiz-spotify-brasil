@@ -1524,7 +1524,8 @@
     return [
       "Quiz Top Spotify Brasil (2017–2026)",
       `Pontuação: ${state.score} pts (${perfects}/${TOTAL_ROUNDS} acertos totais)`,
-      blocks
+      blocks,
+      "Central de Dados OPOVO+"
     ].join("\n");
   }
 

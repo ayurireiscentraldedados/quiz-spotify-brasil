@@ -16,6 +16,7 @@
 
   --amber: #9e5800;
   --amber-wash: #fcf0d5;
+  --opovo-orange: #e87722;
 
   --red: #b42824;
   --red-wash: #fbe7e6;
@@ -60,6 +61,7 @@ html.theme-dark {
 
   --amber: #e2a23b;
   --amber-wash: #302410;
+  --opovo-orange: #f48c36;
 
   --red: #e56a64;
   --red-wash: #351a19;
@@ -2107,6 +2109,85 @@ input:focus-visible {
 
 .results-actions .btn-primary {
   flex: 1 1 200px;
+}
+
+/* Rodapé Editorial / Selo Retrô Central de Dados OPOVO+ */
+.colophon {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.55rem 0.85rem;
+  padding: 0.65rem 0.9rem;
+  border-top: 1.5px solid var(--rule-strong);
+  background-color: var(--paper-inset);
+  border-radius: 0 0 calc(var(--radius-lg) - 2px) calc(var(--radius-lg) - 2px);
+}
+
+@container quiz (min-width: 520px) {
+  .colophon {
+    padding: 0.72rem 1.25rem;
+  }
+}
+
+.opovo-stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.22rem 0.55rem 0.22rem 0.3rem;
+  background-color: var(--paper);
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius-xs);
+  box-shadow: 2px 2px 0 var(--ink);
+  line-height: 1;
+}
+
+.opovo-stamp-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.18rem 0.32rem;
+  background-color: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  border-radius: 2px;
+}
+
+.opovo-wordmark {
+  font-family: "Barlow Condensed", "Arial Narrow", var(--font-body);
+  font-size: 0.98rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.opovo-plus {
+  color: var(--opovo-orange);
+  font-weight: 800;
+  margin-inline-start: 1px;
+}
+
+.colophon-source {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  letter-spacing: 0.02em;
+}
+
+@container quiz (max-width: 390px) {
+  .colophon {
+    justify-content: center;
+    text-align: center;
+  }
+  .opovo-wordmark {
+    font-size: 0.92rem;
+  }
 }
 
 .visually-hidden {
