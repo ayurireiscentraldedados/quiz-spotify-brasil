@@ -3,7 +3,6 @@
 
   const TOTAL_ROUNDS = 10;
   const ROUND_SECONDS = 30;
-  const HINT_COST = 20;
   const YEARS = [2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026];
   const ITEM_HEIGHT = 76;
   const MAX_SUGGESTIONS = 6;
@@ -69,8 +68,7 @@
   const audioFallbackBanner = document.getElementById("audio-fallback-banner");
   const btnSwapSong = document.getElementById("btn-swap-song");
 
-  // Dica & Formulário
-  const hintBanner = document.getElementById("hint-banner");
+  // Formulário
   const guessForm = document.getElementById("guess-form");
   const inputSong = document.getElementById("input-song");
   const listboxSong = document.getElementById("listbox-song");
@@ -78,7 +76,6 @@
   const listboxArtist = document.getElementById("listbox-artist");
   const formError = document.getElementById("form-error");
   const btnSubmitGuess = document.getElementById("btn-submit-guess");
-  const btnHint = document.getElementById("btn-hint");
   const btnSkip = document.getElementById("btn-skip");
 
   // Popup de Revelação
@@ -128,7 +125,6 @@
     usedTitles: new Set(),
     currentSong: null,
     currentMedia: null,
-    hintUsed: false,
     roundResolved: false,
     timerStarted: false,
     timeLeft: ROUND_SECONDS,
@@ -1096,7 +1092,6 @@
 
   function resetRoundUI() {
     const song = state.currentSong;
-    state.hintUsed = false;
     state.roundResolved = false;
     state.timerStarted = false;
     state.timeLeft = ROUND_SECONDS;
@@ -1115,8 +1110,6 @@
     guessForm.hidden = false;
     if (revealDialog.open) revealDialog.close();
     revealDialog.classList.remove("outcome-perfect", "outcome-partial", "outcome-miss");
-    hintBanner.hidden = true;
-    hintBanner.textContent = "";
     pointsDetail.hidden = true;
     pointsDetail.textContent = "";
     audioFallbackBanner.hidden = true;
@@ -1130,7 +1123,6 @@
     clearFormError();
 
     btnSubmitGuess.disabled = false;
-    btnHint.disabled = false;
     btnSkip.disabled = false;
 
     audioBarFill.style.transform = "scaleX(0)";
@@ -1142,7 +1134,13 @@
     resetRoundUI();
     showScreen("round");
     loadAudioForCurrentRound();
-    inputSong.focus({ preventScroll: true });
+
+    // Em embed ou telas touch, mantém o topo do jogo centralizado sem puxar o scroll para baixo no input
+    if (window.self === window.top && window.matchMedia("(pointer: fine)").matches) {
+      inputSong.focus({ preventScroll: true });
+    } else if (window.self !== window.top) {
+      requestParentScrollTo(0);
+    }
   }
 
   function loadAudioForCurrentRound() {
@@ -1229,31 +1227,6 @@
     notifyEmbedHeight();
   }
 
-  function revealHint() {
-    if (state.hintUsed || state.roundResolved) return;
-    state.hintUsed = true;
-    btnHint.disabled = true;
-
-    const song = state.currentSong;
-    const words = song.cleanTitle.split(/\s+/);
-    const masked = words
-      .map((w) => (w.length <= 2 ? w : `${w[0]}${"·".repeat(Math.min(w.length - 1, 6))}`))
-      .join(" ");
-    const firstArtist = song.artists[0] || song.artistDisplay;
-
-    hintBanner.textContent = "";
-    const strong = document.createElement("strong");
-    strong.textContent = `Dica (-${HINT_COST} pts): `;
-    hintBanner.appendChild(strong);
-    hintBanner.appendChild(
-      document.createTextNode(
-        `#${song.rank} do ano em ${song.year} · Música: ${masked} · Artista começa com "${firstArtist[0]}"`
-      )
-    );
-    hintBanner.hidden = false;
-    notifyEmbedHeight();
-  }
-
   function resolveRound({ skipped = false, timedOut = false } = {}) {
     if (state.roundResolved) return;
     state.roundResolved = true;
@@ -1290,11 +1263,6 @@
     if (speedBonus > 0) {
       earned += speedBonus;
       parts.push(`Rapidez +${speedBonus}`);
-    }
-
-    if (state.hintUsed && earned > 0) {
-      earned = Math.max(0, earned - HINT_COST);
-      parts.push(`Dica -${HINT_COST}`);
     }
 
     if (songHit || artistHit) {
@@ -1707,7 +1675,6 @@
     resolveRound();
   });
 
-  btnHint.addEventListener("click", revealHint);
   btnSkip.addEventListener("click", () => resolveRound({ skipped: true }));
 
   async function advanceAfterReveal() {

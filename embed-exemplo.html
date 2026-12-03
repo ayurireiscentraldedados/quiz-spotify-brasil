@@ -69,8 +69,13 @@
             var targetIframe = document.getElementById("spotify-quiz-embed");
             if (targetIframe) {
               var rect = targetIframe.getBoundingClientRect();
-              var desiredTop = window.scrollY + rect.top + (event.data.offsetTop || 0) - 24;
-              window.scrollTo({ top: Math.max(0, desiredTop), behavior: "smooth" });
+              var offset = event.data.offsetTop || 0;
+              var targetY = rect.top + offset;
+              // Só rola se o alvo estiver fora da faixa confortável da tela
+              if (targetY < 16 || targetY > window.innerHeight * 0.65) {
+                var desiredTop = window.scrollY + targetY - 24;
+                window.scrollTo({ top: Math.max(0, desiredTop), behavior: "smooth" });
+              }
             }
           }
           if (event.data.type === "QUIZ_SPOTIFY_EVENT") {

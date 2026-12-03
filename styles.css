@@ -671,6 +671,10 @@ input:focus-visible {
 
 /* TELA 2: SELETOR MECÂNICO DE ANO */
 .view-roulette {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   text-align: center;
   padding-block: 1rem;
 }
@@ -1409,21 +1413,16 @@ input:focus-visible {
   font-weight: 500;
 }
 
-/* Botões do formulário: grade 100% + 50%/50% no mobile, linha única no desktop */
+/* Botões do formulário: empilhados no mobile, lado a lado no desktop */
 .form-actions {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr;
   gap: 0.55rem;
 }
 
-.form-actions .btn-primary {
-  grid-column: 1 / -1;
-}
-
-.form-actions .btn-secondary,
 .form-actions .btn-quiet {
-  padding-inline: 0.55rem;
-  font-size: 0.88rem;
+  padding-inline: 0.85rem;
+  font-size: 0.9rem;
 }
 
 @container quiz (min-width: 500px) {
@@ -1433,11 +1432,10 @@ input:focus-visible {
     gap: 0.6rem;
   }
   .form-actions .btn-primary {
-    flex: 1 1 180px;
+    flex: 1 1 200px;
   }
-  .form-actions .btn-secondary,
   .form-actions .btn-quiet {
-    padding-inline: 1.15rem;
+    padding-inline: 1.25rem;
     font-size: 0.95rem;
   }
 }
