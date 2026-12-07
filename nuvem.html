@@ -81,7 +81,15 @@
       box-shadow: none;
     }
 
-    /* Modo tela cheia com rolagem interna garantida (PC e Mobile) */
+    /* Modo tela cheia com rolagem interna garantida (PC, Mobile e iframe) */
+    html:fullscreen,
+    html.is-fullscreen {
+      background: var(--canvas);
+      height: 100%;
+      overflow: hidden;
+    }
+
+    html:fullscreen body,
     html.is-fullscreen body {
       position: fixed;
       inset: 0;
@@ -89,13 +97,22 @@
       height: 100dvh;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
-      padding: 0.75rem;
+      overscroll-behavior: contain;
+      padding:
+        max(0.75rem, env(safe-area-inset-top, 0px))
+        max(0.75rem, env(safe-area-inset-right, 0px))
+        max(2.5rem, env(safe-area-inset-bottom, 0px))
+        max(0.75rem, env(safe-area-inset-left, 0px));
       background: var(--canvas);
     }
 
+    html:fullscreen .shell,
     html.is-fullscreen .shell {
       max-width: 1120px;
+      width: 100%;
+      height: auto;
       margin: 0 auto;
+      box-shadow: 4px 4px 0 var(--ink);
     }
 
     .masthead {
