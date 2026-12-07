@@ -1,0 +1,1437 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nuvem de Palavras, Versos e Gêneros — Spotify Brasil (2017–2026) | Central de Dados OPOVO+</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=DM+Sans:wght@400;500;700&family=Fraunces:opsz,wght,SOFT,WONK@9..144,700,0,0;9..144,800,0,0&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    @property --fade-start {
+      syntax: "<length>";
+      inherits: false;
+      initial-value: 0px;
+    }
+
+    @property --fade-end {
+      syntax: "<length>";
+      inherits: false;
+      initial-value: 0px;
+    }
+
+    :root {
+      --canvas: #eae4d7;
+      --paper: #faf7f0;
+      --inset: #f0ebe0;
+      --surface: #ffffff;
+      --ink: #141413;
+      --soft: #45433e;
+      --muted: #6b6860;
+      --rule: #d4cdc0;
+      --green: #0c703c;
+      --green-wash: #e2f1e8;
+      --orange: #e87722;
+      --font-display: "Fraunces", Georgia, serif;
+      --font-body: "DM Sans", system-ui, -apple-system, sans-serif;
+      --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+      --target-min: 34px;
+    }
+
+    @media (pointer: coarse) {
+      :root {
+        --target-min: 44px;
+      }
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 1rem 0.75rem 2rem;
+      font-family: var(--font-body);
+      background: var(--canvas);
+      color: var(--ink);
+      overflow-wrap: break-word;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Modo embed limpo para FiveNews (?embed=1 ou dentro de iframe) */
+    html.is-embedded body {
+      padding: 0;
+      background: transparent;
+    }
+
+    .shell {
+      container: embed / inline-size;
+      max-width: 995px;
+      margin: 0 auto;
+      background: var(--paper);
+      border: 1.5px solid var(--ink);
+      border-radius: 10px;
+      box-shadow: 4px 4px 0 var(--ink);
+      overflow: clip;
+    }
+
+    html.is-embedded .shell {
+      max-width: 100%;
+      border-radius: 8px;
+      box-shadow: none;
+    }
+
+    .masthead {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem 0.75rem;
+      padding: 0.65rem 1rem;
+      background: var(--inset);
+      border-bottom: 1.5px solid var(--ink);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    .masthead-summary {
+      color: var(--green);
+    }
+
+    .content {
+      padding: 1rem 0.9rem 1.1rem;
+    }
+
+    @container embed (min-width: 600px) {
+      .content {
+        padding: 1.25rem 1.25rem 1.3rem;
+      }
+    }
+
+    .kicker {
+      margin: 0 0 0.25rem;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--green);
+    }
+
+    h1 {
+      margin: 0 0 0.35rem;
+      font-family: var(--font-display);
+      font-size: clamp(1.3rem, 1rem + 1.6cqi, 1.95rem);
+      line-height: 1.16;
+      text-wrap: balance;
+    }
+
+    .sub {
+      margin: 0 0 0.95rem;
+      color: var(--soft);
+      font-size: 0.9rem;
+      line-height: 1.42;
+      text-wrap: pretty;
+    }
+
+    html.is-embedded .kicker {
+      display: none;
+    }
+
+    html.is-embedded .sub {
+      margin-bottom: 0.75rem;
+      font-size: 0.86rem;
+    }
+
+    /* Barra de controles: abas de ano + seletor segmentado */
+    .controls-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      margin-bottom: 0.65rem;
+    }
+
+    @container embed (min-width: 780px) {
+      .controls-bar {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+      }
+    }
+
+    /* Scroller horizontal em linha única com fade nas bordas */
+    .h-scroller {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 0.35rem;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: inline proximity;
+      scroll-padding-inline: 2rem;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      min-inline-size: 0;
+      padding-block: 2px;
+      --fade-size: 2rem;
+      mask:
+        linear-gradient(black, black) no-clip subtract,
+        linear-gradient(to right, black, transparent) 0 0 / var(--fade-start) 100% no-repeat no-clip,
+        linear-gradient(to right, transparent, black) 100% 0 / var(--fade-end) 100% no-repeat no-clip;
+      animation: reveal-fade-start linear both, hide-fade-end linear both;
+      animation-timeline: scroll(self inline);
+      animation-range: 0 var(--fade-size), calc(100% - var(--fade-size)) 100%;
+    }
+
+    .h-scroller::-webkit-scrollbar {
+      display: none;
+    }
+
+    @keyframes reveal-fade-start {
+      to { --fade-start: var(--fade-size); }
+    }
+
+    @keyframes hide-fade-end {
+      from { --fade-end: var(--fade-size); }
+    }
+
+    .h-scroller.more-start { --fade-start: var(--fade-size); }
+    .h-scroller.more-end { --fade-end: var(--fade-size); }
+
+    .year-tabs {
+      flex: 1 1 auto;
+    }
+
+    .tab-btn {
+      flex: none;
+      scroll-snap-align: start;
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-block-size: var(--target-min);
+      min-inline-size: var(--target-min);
+      padding: 0.35rem 0.72rem;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      border: 1.5px solid var(--ink);
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.14s ease, color 0.14s ease;
+    }
+
+    .tab-btn:hover {
+      background: var(--inset);
+    }
+
+    .tab-btn:focus-visible,
+    .genre-pill:focus-visible,
+    .seg-btn:focus-visible,
+    .mobile-view-btn:focus-visible,
+    .btn-more-songs:focus-visible,
+    .rank-btn:focus-visible {
+      outline: 2.5px solid var(--green);
+      outline-offset: 2px;
+    }
+
+    .tab-btn[aria-selected="true"] {
+      background: var(--green);
+      border-color: var(--green);
+      color: #ffffff;
+    }
+
+    .tab-btn[aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      inset: auto 8px 3px;
+      border-block-end: 2px solid rgba(255, 255, 255, 0.75);
+    }
+
+    /* Seletor segmentado de métrica (Ocorrências | Nº de músicas) */
+    .metric-segmented {
+      display: inline-grid;
+      grid-template-columns: 1fr 1fr;
+      flex: none;
+      border: 1.5px solid var(--ink);
+      border-radius: 6px;
+      background: var(--surface);
+      overflow: hidden;
+    }
+
+    @container embed (min-width: 780px) {
+      .metric-segmented {
+        display: inline-flex;
+      }
+    }
+
+    .seg-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-block-size: var(--target-min);
+      padding: 0.35rem 0.7rem;
+      border: 0;
+      background: transparent;
+      color: var(--soft);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.14s ease, color 0.14s ease;
+    }
+
+    .seg-btn + .seg-btn {
+      border-left: 1.5px solid var(--ink);
+    }
+
+    .seg-btn[aria-pressed="true"] {
+      background: var(--green);
+      color: #ffffff;
+    }
+
+    /* Legenda clicável de gêneros: todos sempre visíveis */
+    .genre-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      padding: 0.6rem 0.75rem;
+      margin-bottom: 0.9rem;
+      background: var(--inset);
+      border: 1px solid var(--rule);
+      border-radius: 8px;
+    }
+
+    .genre-bar-label {
+      font-family: var(--font-mono);
+      font-size: 0.69rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .genre-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .genre-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      min-block-size: 32px;
+      padding: 0.24rem 0.58rem;
+      border-radius: 6px;
+      border: 1px solid var(--rule);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+    }
+
+    .genre-pill:hover {
+      border-color: var(--green);
+    }
+
+    .genre-pill[aria-pressed="true"] {
+      background: var(--green);
+      border-color: var(--green);
+      color: #ffffff;
+    }
+
+    .genre-pill[aria-pressed="true"] .genre-dot {
+      box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.9);
+    }
+
+    .genre-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* Alternador Nuvem / Ranking exclusivo para containers estreitos (mobile) */
+    .mobile-view-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      margin-bottom: 0.65rem;
+      border: 1.5px solid var(--ink);
+      border-radius: 8px;
+      background: var(--inset);
+      overflow: hidden;
+    }
+
+    .mobile-view-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-block-size: var(--target-min);
+      padding: 0.45rem 0.75rem;
+      border: 0;
+      background: transparent;
+      color: var(--soft);
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .mobile-view-btn + .mobile-view-btn {
+      border-left: 1.5px solid var(--ink);
+    }
+
+    .mobile-view-btn[aria-selected="true"] {
+      background: var(--green);
+      color: #ffffff;
+    }
+
+    @container embed (min-width: 780px) {
+      .mobile-view-switch {
+        display: none;
+      }
+    }
+
+    /* Grid principal (Nuvem + Ranking) */
+    .viz-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.9rem;
+      margin-bottom: 1rem;
+    }
+
+    @container embed (max-width: 779px) {
+      .viz-grid[data-mobile-view="cloud"] .rank-panel {
+        display: none;
+      }
+      .viz-grid[data-mobile-view="rank"] .cloud-box {
+        display: none;
+      }
+    }
+
+    @container embed (min-width: 780px) {
+      .viz-grid {
+        grid-template-columns: 1.58fr 0.85fr;
+        align-items: stretch;
+        gap: 1rem;
+      }
+    }
+
+    .cloud-box {
+      position: relative;
+      background: var(--surface);
+      border: 1.5px solid var(--ink);
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    canvas#cloud-canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      touch-action: manipulation;
+    }
+
+    .cloud-hint {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.42rem 0.75rem;
+      border-top: 1px solid var(--rule);
+      background: var(--paper);
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    .cloud-active-chip {
+      font-weight: 700;
+      color: var(--green);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .cloud-tooltip {
+      position: absolute;
+      z-index: 5;
+      pointer-events: none;
+      padding: 0.3rem 0.55rem;
+      border-radius: 6px;
+      background: var(--ink);
+      color: var(--paper);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      white-space: nowrap;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18);
+      opacity: 0;
+      transform: translate(-50%, -115%);
+      transition: opacity 0.12s ease;
+    }
+
+    .cloud-tooltip.is-visible {
+      opacity: 1;
+    }
+
+    .rank-panel {
+      border: 1.5px solid var(--ink);
+      border-radius: 10px;
+      background: var(--surface);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .rank-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.55rem 0.85rem;
+      background: var(--ink);
+      color: var(--paper);
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .rank-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      max-height: 310px;
+      overflow-y: auto;
+      overscroll-behavior-y: contain;
+    }
+
+    @container embed (min-width: 780px) {
+      .rank-list {
+        max-height: 430px;
+      }
+    }
+
+    .rank-item {
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .rank-item:last-child {
+      border-bottom: 0;
+    }
+
+    .rank-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      min-block-size: var(--target-min);
+      padding: 0.45rem 0.85rem;
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-size: 0.89rem;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .rank-btn:hover,
+    .rank-btn[aria-current="true"] {
+      background: var(--green-wash);
+    }
+
+    .rank-btn[aria-current="true"] .rank-word {
+      color: var(--green);
+    }
+
+    .rank-word {
+      font-weight: 700;
+      text-transform: capitalize;
+    }
+
+    .rank-meta {
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    /* Painel de Concordância: Onde a palavra aparece em cada verso */
+    .verses-section {
+      border: 1.5px solid var(--ink);
+      border-radius: 10px;
+      background: var(--surface);
+      overflow: hidden;
+    }
+
+    .verses-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.35rem 0.75rem;
+      padding: 0.65rem 0.9rem;
+      background: var(--inset);
+      border-bottom: 1.5px solid var(--ink);
+    }
+
+    .verses-header h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: clamp(1.02rem, 0.9rem + 0.5cqi, 1.18rem);
+      text-wrap: balance;
+    }
+
+    .verses-stats {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--green);
+    }
+
+    .verses-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+    }
+
+    @container embed (min-width: 680px) {
+      .verses-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .song-verses-card {
+      padding: 0.8rem 0.9rem;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    @container embed (min-width: 680px) {
+      .song-verses-card:nth-child(odd) {
+        border-right: 1px solid var(--rule);
+      }
+    }
+
+    .song-card-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.35rem;
+      margin-bottom: 0.3rem;
+    }
+
+    .song-yr-rank {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--green);
+    }
+
+    .genre-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.12rem 0.45rem;
+      border-radius: 4px;
+      border: 1px solid var(--ink);
+      background: var(--paper);
+      font-family: var(--font-mono);
+      font-size: 0.67rem;
+      font-weight: 700;
+    }
+
+    .song-card-title {
+      margin: 0 0 0.1rem;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .song-card-artist {
+      margin: 0 0 0.5rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .verse-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .verse-line {
+      padding: 0.32rem 0.55rem;
+      border-left: 3px solid var(--rule);
+      background: var(--paper);
+      font-size: 0.84rem;
+      line-height: 1.4;
+      color: var(--soft);
+      text-wrap: pretty;
+    }
+
+    .verse-line mark {
+      background: var(--green-wash);
+      color: var(--green);
+      font-weight: 700;
+      padding: 0 2px;
+      border-radius: 2px;
+    }
+
+    .verse-rep {
+      margin-left: 0.38rem;
+      font-family: var(--font-mono);
+      font-size: 0.69rem;
+      font-weight: 700;
+      color: var(--orange);
+    }
+
+    .verses-footer {
+      display: flex;
+      justify-content: center;
+      padding: 0.65rem 0.9rem;
+      background: var(--paper);
+      border-top: 1px solid var(--rule);
+    }
+
+    .verses-footer[hidden] {
+      display: none;
+    }
+
+    .btn-more-songs {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-block-size: var(--target-min);
+      padding: 0.4rem 1rem;
+      border: 1.5px solid var(--ink);
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.14s ease, color 0.14s ease;
+    }
+
+    .btn-more-songs:hover {
+      background: var(--green);
+      border-color: var(--green);
+      color: #ffffff;
+    }
+
+    .colophon {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem 0.75rem;
+      padding: 0.65rem 1rem;
+      background: var(--inset);
+      border-top: 1.5px solid var(--ink);
+    }
+
+    .opovo-stamp {
+      display: inline-flex;
+      padding: 0.22rem 0.55rem;
+      background: var(--paper);
+      border: 1.5px solid var(--ink);
+      border-radius: 4px;
+      box-shadow: 2px 2px 0 var(--ink);
+      font-family: "Barlow Condensed", sans-serif;
+      font-size: 0.94rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .opovo-plus {
+      color: var(--orange);
+      margin-left: 1px;
+    }
+
+    .source-note {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="shell" id="app-shell">
+    <header class="masthead">
+      <span>Análise de Letras · Spotify Brasil (2017–2026)</span>
+      <span class="masthead-summary" id="period-summary">75 músicas</span>
+    </header>
+
+    <main class="content">
+      <p class="kicker">Nuvem de palavras, gêneros e versos</p>
+      <h1 id="main-heading">O que o Brasil mais cantou de 2017 a 2026</h1>
+      <p class="sub">Filtre por ano ou gênero musical e toque em qualquer palavra para ler os versos exatos em que ela aparece.</p>
+
+      <div class="controls-bar">
+        <div class="year-tabs h-scroller" id="year-tabs" role="tablist" aria-label="Selecionar período"></div>
+        <div class="metric-segmented" role="group" aria-label="Critério de ordenação">
+          <button type="button" class="seg-btn" data-metric="freq" aria-pressed="true">Ocorrências</button>
+          <button type="button" class="seg-btn" data-metric="musicas" aria-pressed="false">Nº de músicas</button>
+        </div>
+      </div>
+
+      <div class="genre-bar">
+        <span class="genre-bar-label">Gêneros · clique para filtrar</span>
+        <div class="genre-strip" id="genre-strip" role="group" aria-label="Filtrar por gênero musical"></div>
+      </div>
+
+      <div class="mobile-view-switch" role="tablist" aria-label="Modo de visualização">
+        <button type="button" class="mobile-view-btn" data-view="cloud" role="tab" aria-selected="true">Nuvem</button>
+        <button type="button" class="mobile-view-btn" data-view="rank" role="tab" aria-selected="false">Ranking</button>
+      </div>
+
+      <div class="viz-grid" id="viz-grid" data-mobile-view="cloud">
+        <div class="cloud-box" id="cloud-box">
+          <canvas id="cloud-canvas" role="img" aria-label="Nuvem de palavras das músicas mais ouvidas no Spotify Brasil"></canvas>
+          <div class="cloud-tooltip" id="cloud-tooltip" aria-hidden="true"></div>
+          <div class="cloud-hint">
+            <span>Toque em uma palavra</span>
+            <span class="cloud-active-chip" id="cloud-active-chip"></span>
+          </div>
+        </div>
+
+        <aside class="rank-panel" aria-label="Ranking das palavras mais frequentes">
+          <div class="rank-head">
+            <span>Top palavras</span>
+            <span id="rank-col-label">Ocorrências</span>
+          </div>
+          <ol class="rank-list" id="rank-list"></ol>
+        </aside>
+      </div>
+
+      <section class="verses-section" id="verses-section" aria-live="polite">
+        <div class="verses-header">
+          <h2 id="verses-heading">Onde a palavra aparece nos versos</h2>
+          <span class="verses-stats" id="verses-stats"></span>
+        </div>
+        <div class="verses-grid" id="verses-grid"></div>
+        <div class="verses-footer" id="verses-footer" hidden>
+          <button type="button" class="btn-more-songs" id="btn-more-songs"></button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="colophon">
+      <div class="opovo-stamp">CENTRAL DE DADOS OPOVO<span class="opovo-plus">+</span></div>
+      <span class="source-note">Fonte: Série histórica Spotify Brasil (2017–2026) · Letras via LRCLIB</span>
+    </footer>
+  </div>
+
+  <script src="nuvem-dados.js?v=1"></script>
+  <script>
+    (() => {
+      // Detecta modo embed (?embed=1 ou página carregada dentro de iframe)
+      const params = new URLSearchParams(window.location.search);
+      const isEmbedded = params.get("embed") === "1" || window.self !== window.top;
+      if (isEmbedded) {
+        document.documentElement.classList.add("is-embedded");
+      }
+
+      const TRACKS = window.WORDCLOUD_TRACKS || [];
+      const ALIASES = window.WORDCLOUD_ALIASES || {};
+
+      const REVERSE_ALIASES = {};
+      for (const [variant, canon] of Object.entries(ALIASES)) {
+        if (!REVERSE_ALIASES[canon]) REVERSE_ALIASES[canon] = new Set([canon]);
+        REVERSE_ALIASES[canon].add(variant);
+      }
+
+      const GENRE_COLORS = {
+        "Sertanejo": "#0c703c",
+        "Funk / MTG": "#e87722",
+        "Pagode": "#2563eb",
+        "Piseiro / Forró": "#b45309",
+        "Pop BR / Eletrônica": "#9333ea",
+        "Pop Internacional": "#be123c",
+        "Trap / Rap": "#334155"
+      };
+
+      const PALETTE = ["#0c703c", "#141413", "#e87722", "#1f5a3d", "#3a3934", "#9e5800"];
+      const INITIAL_SONGS_SHOWN = 4;
+
+      const shellEl = document.getElementById("app-shell");
+      const tabsEl = document.getElementById("year-tabs");
+      const genreStripEl = document.getElementById("genre-strip");
+      const metricBtns = Array.from(document.querySelectorAll(".seg-btn"));
+      const mobileViewBtns = Array.from(document.querySelectorAll(".mobile-view-btn"));
+      const vizGrid = document.getElementById("viz-grid");
+      const cloudBox = document.getElementById("cloud-box");
+      const canvas = document.getElementById("cloud-canvas");
+      const ctx = canvas.getContext("2d");
+      const tooltipEl = document.getElementById("cloud-tooltip");
+      const activeChipEl = document.getElementById("cloud-active-chip");
+      const rankList = document.getElementById("rank-list");
+      const rankColLabel = document.getElementById("rank-col-label");
+      const periodSummary = document.getElementById("period-summary");
+      const mainHeading = document.getElementById("main-heading");
+      const versesHeading = document.getElementById("verses-heading");
+      const versesStats = document.getElementById("verses-stats");
+      const versesGrid = document.getElementById("verses-grid");
+      const versesFooter = document.getElementById("verses-footer");
+      const btnMoreSongs = document.getElementById("btn-more-songs");
+
+      const years = Array.from(new Set(TRACKS.map((t) => String(t.ano)))).sort((a, b) => Number(b) - Number(a));
+      const periods = ["geral", ...years];
+
+      let currentPeriod = "geral";
+      let currentGenre = "todos";
+      let currentMetric = "freq";
+      let selectedWord = null;
+      let hoveredWord = null;
+      let showAllSongs = false;
+      let currentItems = [];
+      let placedBoxes = [];
+      let logicalW = 600;
+      let logicalH = 380;
+      let lastRenderedWidth = 0;
+
+      // Fallback de fade nas bordas para navegadores sem animation-timeline: scroll()
+      function attachScrollFadeFallback(scroller) {
+        if (CSS.supports && CSS.supports("animation-timeline", "scroll()")) return;
+        const update = () => {
+          const maxScroll = scroller.scrollWidth - scroller.clientWidth;
+          scroller.classList.toggle("more-start", scroller.scrollLeft > 4);
+          scroller.classList.toggle("more-end", maxScroll - scroller.scrollLeft > 4);
+        };
+        scroller.addEventListener("scroll", update, { passive: true });
+        new ResizeObserver(update).observe(scroller);
+        requestAnimationFrame(update);
+      }
+
+      attachScrollFadeFallback(tabsEl);
+
+      function postEmbedHeight() {
+        if (!isEmbedded || !window.parent) return;
+        const height = Math.ceil(shellEl.getBoundingClientRect().height);
+        try {
+          window.parent.postMessage({ type: "opovo-nuvem-resize", height }, "*");
+        } catch (_) {}
+      }
+
+      function getFilteredTracks({ ignoreGenre = false } = {}) {
+        return TRACKS.filter((t) => {
+          if (currentPeriod !== "geral" && String(t.ano) !== currentPeriod) return false;
+          if (!ignoreGenre && currentGenre !== "todos" && t.genero !== currentGenre) return false;
+          return true;
+        });
+      }
+
+      function computeWordItems(tracks) {
+        const counts = new Map();
+        const songMap = new Map();
+
+        for (const tr of tracks) {
+          for (const [w, c] of Object.entries(tr.palavras || {})) {
+            counts.set(w, (counts.get(w) || 0) + c);
+            if (!songMap.has(w)) songMap.set(w, []);
+            songMap.get(w).push(tr);
+          }
+        }
+
+        const items = Array.from(counts.entries()).map(([palavra, freq]) => {
+          const matchedTracks = songMap.get(palavra) || [];
+          return {
+            palavra,
+            freq,
+            musicas: matchedTracks.length,
+            tracks: matchedTracks
+          };
+        });
+
+        items.sort((a, b) => (b[currentMetric] - a[currentMetric]) || (b.freq - a.freq));
+        return items.slice(0, 44);
+      }
+
+      function escapeRegExp(s) {
+        return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      }
+
+      function highlightWordInVerse(verseText, canonicalWord) {
+        const variants = REVERSE_ALIASES[canonicalWord]
+          ? Array.from(REVERSE_ALIASES[canonicalWord])
+          : [canonicalWord];
+        const pattern = variants.map(escapeRegExp).join("|");
+        const re = new RegExp(`(?<![A-Za-zÀ-ÿ])(${pattern})(?![A-Za-zÀ-ÿ])`, "gi");
+
+        const frag = document.createDocumentFragment();
+        let lastIdx = 0;
+        let match;
+        while ((match = re.exec(verseText)) !== null) {
+          if (match.index > lastIdx) {
+            frag.appendChild(document.createTextNode(verseText.slice(lastIdx, match.index)));
+          }
+          const mark = document.createElement("mark");
+          mark.textContent = match[0];
+          frag.appendChild(mark);
+          lastIdx = match.index + match[0].length;
+        }
+        if (lastIdx < verseText.length) {
+          frag.appendChild(document.createTextNode(verseText.slice(lastIdx)));
+        }
+        return frag;
+      }
+
+      function rectsOverlap(a, b) {
+        return !(a.x + a.w < b.x || a.x > b.x + b.w || a.y + a.h < b.y || a.y > b.y + b.h);
+      }
+
+      function layoutCloud(items) {
+        const boxWidth = Math.max(280, Math.round(cloudBox.clientWidth || 600));
+        const isCompact = boxWidth < 500;
+        logicalW = boxWidth;
+        logicalH = isCompact
+          ? Math.max(290, Math.min(350, Math.round(boxWidth * 0.8)))
+          : Math.max(360, Math.min(430, Math.round(boxWidth * 0.62)));
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(logicalW * dpr);
+        canvas.height = Math.round(logicalH * dpr);
+        canvas.style.width = `${logicalW}px`;
+        canvas.style.height = `${logicalH}px`;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const visibleItems = isCompact ? items.slice(0, 26) : items;
+        const vals = visibleItems.map((it) => it[currentMetric]);
+        const maxV = Math.max(...vals, 1);
+        const minV = Math.min(...vals, 1);
+
+        const cx = logicalW / 2;
+        const cy = logicalH / 2;
+        const minFont = isCompact ? 14 : 15;
+        const maxRange = isCompact ? 32 : 44;
+        const pad = isCompact ? 5 : 6;
+        const boxes = [];
+
+        visibleItems.forEach((item, idx) => {
+          const norm = maxV === minV ? 1 : (item[currentMetric] - minV) / (maxV - minV);
+          const fontSize = Math.round(minFont + Math.pow(norm, 0.78) * maxRange);
+          const fontFamily = idx < 6 ? '"Fraunces", Georgia, serif' : '"DM Sans", sans-serif';
+          const weight = idx < 12 ? 800 : 700;
+          const fontStr = `${weight} ${fontSize}px ${fontFamily}`;
+          ctx.font = fontStr;
+
+          const tw = ctx.measureText(item.palavra).width;
+          const th = fontSize * 1.06;
+
+          for (let step = 0; step < 900; step++) {
+            const angle = step * 0.25;
+            const radius = step * (isCompact ? 0.45 : 0.56);
+            const x = cx + Math.cos(angle) * radius * (isCompact ? 1.18 : 1.38) - tw / 2;
+            const y = cy + Math.sin(angle) * radius * (isCompact ? 0.88 : 0.85) - th / 2;
+
+            if (x < 12 || x + tw > logicalW - 12 || y < 12 || y + th > logicalH - 12) {
+              continue;
+            }
+            const candidate = { x: x - pad, y: y - pad, w: tw + pad * 2, h: th + pad * 2 };
+            if (!boxes.some((b) => rectsOverlap(candidate, b))) {
+              boxes.push({
+                ...candidate,
+                drawX: x,
+                drawY: y + th * 0.79,
+                tw,
+                th,
+                fontStr,
+                color: PALETTE[idx % PALETTE.length],
+                item
+              });
+              break;
+            }
+          }
+        });
+
+        placedBoxes = boxes;
+        lastRenderedWidth = boxWidth;
+        paintCloud();
+      }
+
+      function drawRoundedRect(c, x, y, w, h, r) {
+        c.beginPath();
+        c.roundRect(x, y, w, h, r);
+        c.closePath();
+      }
+
+      function paintCloud() {
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, logicalW, logicalH);
+
+        placedBoxes.forEach((b) => {
+          const isSelected = b.item.palavra === selectedWord;
+          const isHovered = b.item.palavra === hoveredWord;
+
+          if (isSelected || isHovered) {
+            ctx.save();
+            ctx.fillStyle = isSelected ? "#e2f1e8" : "#f0ebe0";
+            ctx.strokeStyle = isSelected ? "#0c703c" : "#141413";
+            ctx.lineWidth = isSelected ? 1.6 : 1;
+            drawRoundedRect(ctx, b.x + 1, b.y + 1, b.w - 2, b.h - 2, 6);
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          ctx.save();
+          ctx.font = b.fontStr;
+          ctx.textBaseline = "alphabetic";
+          ctx.textAlign = "left";
+          ctx.globalAlpha = selectedWord && !isSelected && !isHovered ? 0.68 : 1;
+          ctx.fillStyle = isSelected ? "#0c703c" : b.color;
+          ctx.fillText(b.item.palavra, b.drawX, b.drawY);
+          ctx.restore();
+        });
+      }
+
+      function renderGenreStrip() {
+        const periodTracks = getFilteredTracks({ ignoreGenre: true });
+        const counts = new Map();
+        for (const t of periodTracks) {
+          counts.set(t.genero, (counts.get(t.genero) || 0) + 1);
+        }
+        const sortedGenres = Array.from(counts.entries()).sort((a, b) => b[1] - a[1]);
+
+        if (currentGenre !== "todos" && !counts.has(currentGenre)) {
+          currentGenre = "todos";
+        }
+
+        genreStripEl.innerHTML = "";
+
+        const allBtn = document.createElement("button");
+        allBtn.type = "button";
+        allBtn.className = "genre-pill";
+        allBtn.setAttribute("aria-pressed", String(currentGenre === "todos"));
+        allBtn.textContent = `Todos (${periodTracks.length})`;
+        allBtn.addEventListener("click", () => {
+          currentGenre = "todos";
+          showAllSongs = false;
+          updateView();
+        });
+        genreStripEl.appendChild(allBtn);
+
+        sortedGenres.forEach(([genre, count]) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "genre-pill";
+          btn.setAttribute("aria-pressed", String(currentGenre === genre));
+
+          const dot = document.createElement("span");
+          dot.className = "genre-dot";
+          dot.style.backgroundColor = GENRE_COLORS[genre] || "#141413";
+
+          const pct = Math.round((count / periodTracks.length) * 100);
+          btn.append(dot, document.createTextNode(`${genre} (${count} · ${pct}%)`));
+          btn.addEventListener("click", () => {
+            currentGenre = genre;
+            showAllSongs = false;
+            updateView();
+          });
+          genreStripEl.appendChild(btn);
+        });
+      }
+
+      function renderVersesPanel(item, { resetPagination = true } = {}) {
+        selectedWord = item.palavra;
+        if (resetPagination) showAllSongs = false;
+
+        activeChipEl.textContent = `Ativa: "${item.palavra}"`;
+        paintCloud();
+
+        rankList.querySelectorAll(".rank-btn").forEach((el) => {
+          if (el.dataset.word === item.palavra) {
+            el.setAttribute("aria-current", "true");
+          } else {
+            el.removeAttribute("aria-current");
+          }
+        });
+
+        versesHeading.textContent = `Versos com "${item.palavra}"`;
+        versesStats.textContent = `${item.freq} ocorrências em ${item.musicas} música(s)`;
+        versesGrid.innerHTML = "";
+
+        const sortedTracks = item.tracks
+          .slice()
+          .sort((a, b) => (b.palavras[item.palavra] || 0) - (a.palavras[item.palavra] || 0) || b.ano - a.ano);
+
+        const visibleTracks = showAllSongs ? sortedTracks : sortedTracks.slice(0, INITIAL_SONGS_SHOWN);
+
+        visibleTracks.forEach((tr) => {
+          const card = document.createElement("article");
+          card.className = "song-verses-card";
+
+          const meta = document.createElement("div");
+          meta.className = "song-card-meta";
+
+          const yrSpan = document.createElement("span");
+          yrSpan.className = "song-yr-rank";
+          yrSpan.textContent = `${tr.ano} · #${tr.posicao} · ${tr.palavras[item.palavra]}x`;
+
+          const gBadge = document.createElement("span");
+          gBadge.className = "genre-badge";
+          const gDot = document.createElement("span");
+          gDot.className = "genre-dot";
+          gDot.style.backgroundColor = GENRE_COLORS[tr.genero] || "#141413";
+          gBadge.append(gDot, document.createTextNode(tr.genero));
+
+          meta.append(yrSpan, gBadge);
+
+          const titleEl = document.createElement("p");
+          titleEl.className = "song-card-title";
+          titleEl.textContent = tr.musica;
+
+          const artistEl = document.createElement("p");
+          artistEl.className = "song-card-artist";
+          artistEl.textContent = tr.artista;
+
+          const ul = document.createElement("ul");
+          ul.className = "verse-list";
+
+          const verses = (tr.versos && tr.versos[item.palavra]) || [];
+          verses.forEach(({ verso, rep }) => {
+            const li = document.createElement("li");
+            li.className = "verse-line";
+            li.appendChild(highlightWordInVerse(verso, item.palavra));
+            if (rep > 1) {
+              const repTag = document.createElement("span");
+              repTag.className = "verse-rep";
+              repTag.textContent = `×${rep}`;
+              li.appendChild(repTag);
+            }
+            ul.appendChild(li);
+          });
+
+          card.append(meta, titleEl, artistEl, ul);
+          versesGrid.appendChild(card);
+        });
+
+        const remaining = sortedTracks.length - INITIAL_SONGS_SHOWN;
+        if (remaining > 0) {
+          versesFooter.hidden = false;
+          btnMoreSongs.textContent = showAllSongs
+            ? "Mostrar menos músicas"
+            : `Mostrar todas as ${sortedTracks.length} músicas (+${remaining})`;
+        } else {
+          versesFooter.hidden = true;
+        }
+
+        requestAnimationFrame(postEmbedHeight);
+      }
+
+      async function updateView() {
+        if (document.fonts && document.fonts.ready) await document.fonts.ready;
+
+        renderGenreStrip();
+        const tracks = getFilteredTracks();
+        currentItems = computeWordItems(tracks);
+
+        const periodLabel = currentPeriod === "geral" ? "2017–2026" : currentPeriod;
+        const genreLabel = currentGenre === "todos" ? "Todos os gêneros" : currentGenre;
+        periodSummary.textContent = `${periodLabel} · ${genreLabel} · ${tracks.length} música(s)`;
+        mainHeading.textContent =
+          currentGenre === "todos"
+            ? currentPeriod === "geral"
+              ? "O que o Brasil mais cantou de 2017 a 2026"
+              : `Palavras mais cantadas no Spotify Brasil em ${currentPeriod}`
+            : `${currentGenre}: palavras mais cantadas (${periodLabel})`;
+
+        rankColLabel.textContent = currentMetric === "freq" ? "Ocorrências" : "Músicas";
+
+        const keep = currentItems.find((i) => i.palavra === selectedWord) || currentItems[0];
+        selectedWord = keep ? keep.palavra : null;
+
+        layoutCloud(currentItems);
+
+        rankList.innerHTML = "";
+        currentItems.forEach((item, idx) => {
+          const li = document.createElement("li");
+          li.className = "rank-item";
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "rank-btn";
+          btn.dataset.word = item.palavra;
+          if (item.palavra === selectedWord) {
+            btn.setAttribute("aria-current", "true");
+          }
+          btn.innerHTML = `
+            <span class="rank-word">${idx + 1}. ${item.palavra}</span>
+            <span class="rank-meta">${item.freq}x · ${item.musicas} mús.</span>
+          `;
+          btn.addEventListener("click", () => {
+            renderVersesPanel(item);
+            if (window.innerWidth < 780) {
+              document.getElementById("verses-section").scrollIntoView({ behavior: "smooth", block: "nearest" });
+            }
+          });
+
+          li.appendChild(btn);
+          rankList.appendChild(li);
+        });
+
+        if (keep) {
+          renderVersesPanel(keep);
+        } else {
+          activeChipEl.textContent = "";
+          versesHeading.textContent = "Nenhuma palavra encontrada";
+          versesStats.textContent = "";
+          versesGrid.innerHTML = "";
+          versesFooter.hidden = true;
+          requestAnimationFrame(postEmbedHeight);
+        }
+      }
+
+      function buildTabs() {
+        tabsEl.innerHTML = "";
+        periods.forEach((p, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.role = "tab";
+          btn.className = "tab-btn";
+          btn.setAttribute("aria-selected", String(p === currentPeriod));
+          btn.tabIndex = p === currentPeriod ? 0 : -1;
+          btn.textContent = p === "geral" ? "Geral" : p;
+
+          btn.addEventListener("click", () => {
+            currentPeriod = p;
+            showAllSongs = false;
+            buildTabs();
+            const active = tabsEl.querySelector('[aria-selected="true"]');
+            if (active) active.scrollIntoView({ block: "nearest", inline: "nearest" });
+            updateView();
+          });
+
+          btn.addEventListener("keydown", (e) => {
+            if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+            e.preventDefault();
+            const nextIdx = (idx + (e.key === "ArrowRight" ? 1 : -1) + periods.length) % periods.length;
+            currentPeriod = periods[nextIdx];
+            showAllSongs = false;
+            buildTabs();
+            const nextBtn = tabsEl.children[nextIdx];
+            if (nextBtn) {
+              nextBtn.focus();
+              nextBtn.scrollIntoView({ block: "nearest", inline: "nearest" });
+            }
+            updateView();
+          });
+
+          tabsEl.appendChild(btn);
+        });
+      }
+
+      function findHitBox(clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        const x = (clientX - rect.left) * (logicalW / rect.width);
+        const y = (clientY - rect.top) * (logicalH / rect.height);
+        return placedBoxes.find((b) => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) || null;
+      }
+
+      canvas.addEventListener("pointermove", (e) => {
+        if (e.pointerType === "touch") return;
+        const hit = findHitBox(e.clientX, e.clientY);
+        canvas.style.cursor = hit ? "pointer" : "default";
+
+        const nextHover = hit ? hit.item.palavra : null;
+        if (nextHover !== hoveredWord) {
+          hoveredWord = nextHover;
+          paintCloud();
+        }
+
+        if (hit) {
+          const rect = cloudBox.getBoundingClientRect();
+          tooltipEl.textContent = `${hit.item.palavra} · ${hit.item.freq}x em ${hit.item.musicas} música(s)`;
+          tooltipEl.style.left = `${Math.max(85, Math.min(rect.width - 85, e.clientX - rect.left))}px`;
+          tooltipEl.style.top = `${Math.max(36, e.clientY - rect.top)}px`;
+          tooltipEl.classList.add("is-visible");
+        } else {
+          tooltipEl.classList.remove("is-visible");
+        }
+      });
+
+      canvas.addEventListener("pointerleave", () => {
+        if (hoveredWord !== null) {
+          hoveredWord = null;
+          paintCloud();
+        }
+        tooltipEl.classList.remove("is-visible");
+        canvas.style.cursor = "default";
+      });
+
+      canvas.addEventListener("click", (e) => {
+        const hit = findHitBox(e.clientX, e.clientY);
+        if (hit) {
+          renderVersesPanel(hit.item);
+          document.getElementById("verses-section").scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+      });
+
+      metricBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const metric = btn.dataset.metric;
+          if (metric === currentMetric) return;
+          currentMetric = metric;
+          metricBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.metric === currentMetric)));
+          updateView();
+        });
+      });
+
+      mobileViewBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const view = btn.dataset.view;
+          vizGrid.dataset.mobileView = view;
+          mobileViewBtns.forEach((b) => b.setAttribute("aria-selected", String(b.dataset.view === view)));
+          if (view === "cloud") {
+            requestAnimationFrame(() => layoutCloud(currentItems));
+          }
+          requestAnimationFrame(postEmbedHeight);
+        });
+      });
+
+      btnMoreSongs.addEventListener("click", () => {
+        showAllSongs = !showAllSongs;
+        const active = currentItems.find((i) => i.palavra === selectedWord);
+        if (active) {
+          renderVersesPanel(active, { resetPagination: false });
+        }
+      });
+
+      // Re-renderiza a nuvem quando a largura real do container mudar
+      let resizeTimer = null;
+      new ResizeObserver(() => {
+        const w = Math.round(cloudBox.clientWidth || 0);
+        if (w > 0 && Math.abs(w - lastRenderedWidth) > 8 && currentItems.length) {
+          clearTimeout(resizeTimer);
+          resizeTimer = setTimeout(() => layoutCloud(currentItems), 90);
+        }
+        postEmbedHeight();
+      }).observe(shellEl);
+
+      buildTabs();
+      updateView();
+    })();
+  </script>
+</body>
+</html>
+
