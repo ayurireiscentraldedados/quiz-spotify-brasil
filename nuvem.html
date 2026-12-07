@@ -255,7 +255,7 @@
       }
     }
 
-    /* Scroller horizontal em linha única com fade nas bordas */
+    /* Scroller horizontal em linha única com fade só quando há overflow */
     .h-scroller {
       display: flex;
       flex-wrap: nowrap;
@@ -274,21 +274,11 @@
         linear-gradient(black, black) no-clip subtract,
         linear-gradient(to right, black, transparent) 0 0 / var(--fade-start) 100% no-repeat no-clip,
         linear-gradient(to right, transparent, black) 100% 0 / var(--fade-end) 100% no-repeat no-clip;
-      animation: reveal-fade-start linear both, hide-fade-end linear both;
-      animation-timeline: scroll(self inline);
-      animation-range: 0 var(--fade-size), calc(100% - var(--fade-size)) 100%;
+      transition: --fade-start 0.15s ease, --fade-end 0.15s ease;
     }
 
     .h-scroller::-webkit-scrollbar {
       display: none;
-    }
-
-    @keyframes reveal-fade-start {
-      to { --fade-start: var(--fade-size); }
-    }
-
-    @keyframes hide-fade-end {
-      from { --fade-end: var(--fade-size); }
     }
 
     .h-scroller.more-start { --fade-start: var(--fade-size); }
@@ -1098,27 +1088,16 @@
       let logicalH = 380;
       let lastRenderedWidth = 0;
 
-      // Fallback de fade nas bordas para navegadores sem animation-timeline: scroll()
-      function attachScrollFadeFallback(scroller) {
-        if (CSS.supports && CSS.supports("animation-timeline", "scroll()")) return;
-        const update = () => {
-          const maxScroll = scroller.scrollWidth - scroller.clientWidth;
-          scroller.classList.toggle("more-start", scroller.scrollLeft > 4);
-          scroller.classList.toggle("more-end", maxScroll - scroller.scrollLeft > 4);
-        };
-        scroller.addEventListener("scroll", update, { passive: true });
-        new ResizeObserver(update).observe(scroller);
-        requestAnimationFrame(update);
-      }
-
-      attachScrollFadeFallback(tabsEl);
-
-      // Setas sutis indicando que o carrossel de anos pode ser arrastado/clicado
+      // Setas sutis + fade nas bordas (apenas quando realmente há itens fora da tela)
       function updateYearScrollCues() {
         const maxScroll = tabsEl.scrollWidth - tabsEl.clientWidth;
         const canScroll = maxScroll > 6;
-        yearsPrevBtn.classList.toggle("is-hidden", !canScroll || tabsEl.scrollLeft <= 4);
-        yearsNextBtn.classList.toggle("is-hidden", !canScroll || maxScroll - tabsEl.scrollLeft <= 4);
+        const hasPrev = canScroll && tabsEl.scrollLeft > 4;
+        const hasNext = canScroll && maxScroll - tabsEl.scrollLeft > 4;
+        yearsPrevBtn.classList.toggle("is-hidden", !hasPrev);
+        yearsNextBtn.classList.toggle("is-hidden", !hasNext);
+        tabsEl.classList.toggle("more-start", hasPrev);
+        tabsEl.classList.toggle("more-end", hasNext);
       }
 
       tabsEl.addEventListener("scroll", updateYearScrollCues, { passive: true });
