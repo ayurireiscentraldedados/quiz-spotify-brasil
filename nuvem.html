@@ -81,13 +81,29 @@
       box-shadow: none;
     }
 
+    /* Modo tela cheia com rolagem interna garantida (PC e Mobile) */
+    html.is-fullscreen body {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 0.75rem;
+      background: var(--canvas);
+    }
+
+    html.is-fullscreen .shell {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
     .masthead {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 0.4rem 0.75rem;
-      padding: 0.65rem 1rem;
+      gap: 0.5rem 0.75rem;
+      padding: 0.6rem 0.9rem;
       background: var(--inset);
       border-bottom: 1.5px solid var(--ink);
       font-family: var(--font-mono);
@@ -97,8 +113,64 @@
       letter-spacing: 0.02em;
     }
 
+    .masthead-info {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.25rem 0.75rem;
+      min-inline-size: 0;
+    }
+
     .masthead-summary {
       color: var(--green);
+    }
+
+    .btn-fullscreen {
+      flex: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      min-block-size: 32px;
+      min-inline-size: 32px;
+      padding: 0.28rem 0.5rem;
+      border: 1.25px solid var(--ink);
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+    }
+
+    .btn-fullscreen:hover {
+      background: var(--green);
+      border-color: var(--green);
+      color: #ffffff;
+    }
+
+    .btn-fullscreen:focus-visible {
+      outline: 2.5px solid var(--green);
+      outline-offset: 2px;
+    }
+
+    .btn-fullscreen svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    .btn-fullscreen-label {
+      display: none;
+    }
+
+    @container embed (min-width: 560px) {
+      .btn-fullscreen-label {
+        display: inline;
+      }
     }
 
     .content {
@@ -201,8 +273,68 @@
     .h-scroller.more-start { --fade-start: var(--fade-size); }
     .h-scroller.more-end { --fade-end: var(--fade-size); }
 
+    .year-tabs-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      flex: 1 1 auto;
+      min-inline-size: 0;
+    }
+
     .year-tabs {
       flex: 1 1 auto;
+    }
+
+    .scroll-cue-btn {
+      flex: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      padding: 0;
+      border: 1.25px solid var(--rule);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--green);
+      cursor: pointer;
+      transition: opacity 0.16s ease, background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+    }
+
+    .scroll-cue-btn:hover {
+      background: var(--green);
+      border-color: var(--green);
+      color: #ffffff;
+    }
+
+    .scroll-cue-btn:focus-visible {
+      outline: 2.5px solid var(--green);
+      outline-offset: 2px;
+    }
+
+    .scroll-cue-btn svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    .scroll-cue-btn.is-hidden {
+      display: none;
+    }
+
+    @keyframes nudge-right {
+      0%, 100% { transform: translateX(0); }
+      50% { transform: translateX(2px); }
+    }
+
+    .scroll-cue-btn.is-next svg {
+      animation: nudge-right 1.6s ease-in-out infinite;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .scroll-cue-btn.is-next svg {
+        animation: none;
+      }
     }
 
     .tab-btn {
@@ -778,8 +910,25 @@
 <body>
   <div class="shell" id="app-shell">
     <header class="masthead">
-      <span>Análise de Letras · Spotify Brasil (2017–2026)</span>
-      <span class="masthead-summary" id="period-summary">75 músicas</span>
+      <div class="masthead-info">
+        <span>Análise de Letras · Spotify Brasil (2017–2026)</span>
+        <span class="masthead-summary" id="period-summary">75 músicas</span>
+      </div>
+      <button type="button" class="btn-fullscreen" id="btn-fullscreen" aria-label="Abrir em tela cheia" title="Tela cheia">
+        <svg id="fs-icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="15 3 21 3 21 9"></polyline>
+          <polyline points="9 21 3 21 3 15"></polyline>
+          <line x1="21" y1="3" x2="14" y2="10"></line>
+          <line x1="3" y1="21" x2="10" y2="14"></line>
+        </svg>
+        <svg id="fs-icon-compress" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+          <polyline points="4 14 10 14 10 20"></polyline>
+          <polyline points="20 10 14 10 14 4"></polyline>
+          <line x1="14" y1="10" x2="21" y2="3"></line>
+          <line x1="3" y1="21" x2="10" y2="14"></line>
+        </svg>
+        <span class="btn-fullscreen-label" id="fs-label">Tela cheia</span>
+      </button>
     </header>
 
     <main class="content">
@@ -788,7 +937,19 @@
       <p class="sub">Filtre por ano ou gênero musical e toque em qualquer palavra para ler os versos exatos em que ela aparece.</p>
 
       <div class="controls-bar">
-        <div class="year-tabs h-scroller" id="year-tabs" role="tablist" aria-label="Selecionar período"></div>
+        <div class="year-tabs-wrap">
+          <button type="button" class="scroll-cue-btn is-prev is-hidden" id="years-prev" aria-label="Ver anos mais recentes" title="Anos anteriores">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+          </button>
+          <div class="year-tabs h-scroller" id="year-tabs" role="tablist" aria-label="Selecionar período"></div>
+          <button type="button" class="scroll-cue-btn is-next is-hidden" id="years-next" aria-label="Arraste ou clique para ver mais anos" title="Mais anos">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </button>
+        </div>
         <div class="metric-segmented" role="group" aria-label="Critério de ordenação">
           <button type="button" class="seg-btn" data-metric="freq" aria-pressed="true">Ocorrências</button>
           <button type="button" class="seg-btn" data-metric="musicas" aria-pressed="false">Nº de músicas</button>
@@ -876,6 +1037,12 @@
 
       const shellEl = document.getElementById("app-shell");
       const tabsEl = document.getElementById("year-tabs");
+      const yearsPrevBtn = document.getElementById("years-prev");
+      const yearsNextBtn = document.getElementById("years-next");
+      const btnFullscreen = document.getElementById("btn-fullscreen");
+      const fsIconExpand = document.getElementById("fs-icon-expand");
+      const fsIconCompress = document.getElementById("fs-icon-compress");
+      const fsLabel = document.getElementById("fs-label");
       const genreStripEl = document.getElementById("genre-strip");
       const metricBtns = Array.from(document.querySelectorAll(".seg-btn"));
       const mobileViewBtns = Array.from(document.querySelectorAll(".mobile-view-btn"));
@@ -924,6 +1091,63 @@
       }
 
       attachScrollFadeFallback(tabsEl);
+
+      // Setas sutis indicando que o carrossel de anos pode ser arrastado/clicado
+      function updateYearScrollCues() {
+        const maxScroll = tabsEl.scrollWidth - tabsEl.clientWidth;
+        const canScroll = maxScroll > 6;
+        yearsPrevBtn.classList.toggle("is-hidden", !canScroll || tabsEl.scrollLeft <= 4);
+        yearsNextBtn.classList.toggle("is-hidden", !canScroll || maxScroll - tabsEl.scrollLeft <= 4);
+      }
+
+      tabsEl.addEventListener("scroll", updateYearScrollCues, { passive: true });
+      new ResizeObserver(updateYearScrollCues).observe(tabsEl);
+
+      yearsPrevBtn.addEventListener("click", () => {
+        tabsEl.scrollBy({ left: -180, behavior: "smooth" });
+      });
+      yearsNextBtn.addEventListener("click", () => {
+        tabsEl.scrollBy({ left: 180, behavior: "smooth" });
+      });
+
+      // Tela cheia (com fallback para abrir em nova aba se bloqueado no navegador/iframe)
+      function syncFullscreenUI() {
+        const active = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+        document.documentElement.classList.toggle("is-fullscreen", active);
+        fsIconExpand.hidden = active;
+        fsIconCompress.hidden = !active;
+        fsLabel.textContent = active ? "Sair" : "Tela cheia";
+        btnFullscreen.setAttribute("aria-label", active ? "Sair da tela cheia" : "Abrir em tela cheia");
+        btnFullscreen.title = active ? "Sair da tela cheia" : "Tela cheia";
+        if (currentItems.length) {
+          requestAnimationFrame(() => layoutCloud(currentItems));
+        }
+      }
+
+      document.addEventListener("fullscreenchange", syncFullscreenUI);
+      document.addEventListener("webkitfullscreenchange", syncFullscreenUI);
+
+      btnFullscreen.addEventListener("click", async () => {
+        const active = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+        if (active) {
+          if (document.exitFullscreen) await document.exitFullscreen().catch(() => {});
+          else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+          return;
+        }
+        const el = document.documentElement;
+        try {
+          if (el.requestFullscreen) {
+            await el.requestFullscreen();
+          } else if (el.webkitRequestFullscreen) {
+            el.webkitRequestFullscreen();
+          } else {
+            throw new Error("unsupported");
+          }
+        } catch (_) {
+          const cleanUrl = window.location.href.replace(/([?&])embed=1(&|$)/, "$1").replace(/[?&]$/, "");
+          window.open(cleanUrl, "_blank", "noopener");
+        }
+      });
 
       function postEmbedHeight() {
         if (!isEmbedded || !window.parent) return;
@@ -1339,6 +1563,7 @@
 
           tabsEl.appendChild(btn);
         });
+        requestAnimationFrame(updateYearScrollCues);
       }
 
       function findHitBox(clientX, clientY) {
@@ -1429,6 +1654,7 @@
       }).observe(shellEl);
 
       buildTabs();
+      requestAnimationFrame(updateYearScrollCues);
       updateView();
     })();
   </script>
