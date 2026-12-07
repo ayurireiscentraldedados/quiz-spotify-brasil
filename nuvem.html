@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
@@ -158,9 +158,13 @@
     }
 
     .btn-fullscreen svg {
-      width: 15px;
-      height: 15px;
+      width: 17px;
+      height: 17px;
       flex-shrink: 0;
+    }
+
+    .btn-fullscreen svg[hidden] {
+      display: none;
     }
 
     .btn-fullscreen-label {
@@ -915,17 +919,17 @@
         <span class="masthead-summary" id="period-summary">75 músicas</span>
       </div>
       <button type="button" class="btn-fullscreen" id="btn-fullscreen" aria-label="Abrir em tela cheia" title="Tela cheia">
-        <svg id="fs-icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <polyline points="15 3 21 3 21 9"></polyline>
-          <polyline points="9 21 3 21 3 15"></polyline>
-          <line x1="21" y1="3" x2="14" y2="10"></line>
-          <line x1="3" y1="21" x2="10" y2="14"></line>
+        <svg id="fs-icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 9V4h5"></path>
+          <path d="M15 4h5v5"></path>
+          <path d="M20 15v5h-5"></path>
+          <path d="M9 20H4v-5"></path>
         </svg>
-        <svg id="fs-icon-compress" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
-          <polyline points="4 14 10 14 10 20"></polyline>
-          <polyline points="20 10 14 10 14 4"></polyline>
-          <line x1="14" y1="10" x2="21" y2="3"></line>
-          <line x1="3" y1="21" x2="10" y2="14"></line>
+        <svg id="fs-icon-compress" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+          <path d="M9 4v5H4"></path>
+          <path d="M20 9h-5V4"></path>
+          <path d="M15 20v-5h5"></path>
+          <path d="M4 15h5v5"></path>
         </svg>
         <span class="btn-fullscreen-label" id="fs-label">Tela cheia</span>
       </button>
