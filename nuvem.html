@@ -238,6 +238,12 @@
       font-size: 0.86rem;
     }
 
+    /* Modo recorte fixo (&fixed=1): oculta filtros de ano/gênero/métrica */
+    html.is-fixed .controls-bar,
+    html.is-fixed .genre-bar {
+      display: none;
+    }
+
     /* Barra de controles: abas de ano + seletor segmentado */
     .controls-bar {
       display: flex;
@@ -569,7 +575,7 @@
     @container embed (min-width: 780px) {
       .viz-grid {
         grid-template-columns: 1.58fr 0.85fr;
-        align-items: stretch;
+        align-items: start;
         gap: 1rem;
       }
     }
@@ -592,6 +598,7 @@
     }
 
     .cloud-hint {
+      margin-top: auto;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -1017,11 +1024,19 @@
   <script src="nuvem-dados.js?v=1"></script>
   <script>
     (() => {
-      // Detecta modo embed (?embed=1 ou página carregada dentro de iframe)
+      // Detecta modo embed (?embed=1 ou página carregada dentro de iframe) e modo fixo (&fixed=1)
       const params = new URLSearchParams(window.location.search);
       const isEmbedded = params.get("embed") === "1" || window.self !== window.top;
+      const isFixed = params.get("fixed") === "1";
       if (isEmbedded) {
         document.documentElement.classList.add("is-embedded");
+      }
+      if (isFixed) {
+        document.documentElement.classList.add("is-fixed");
+        const subEl = document.querySelector(".sub");
+        if (subEl) {
+          subEl.textContent = "Toque em qualquer palavra da nuvem ou do ranking para ler os versos exatos em que ela aparece.";
+        }
       }
 
       const TRACKS = window.WORDCLOUD_TRACKS || [];
@@ -1076,10 +1091,33 @@
       const years = Array.from(new Set(TRACKS.map((t) => String(t.ano)))).sort((a, b) => Number(b) - Number(a));
       const periods = ["geral", ...years];
 
-      let currentPeriod = "geral";
-      let currentGenre = "todos";
-      let currentMetric = "freq";
-      let selectedWord = null;
+      // Mapeia slugs amigáveis de gênero passados via URL (?genero=funk, ?genero=sertanejo, etc.)
+      const GENRE_SLUGS = {
+        "todos": "todos",
+        "sertanejo": "Sertanejo",
+        "funk": "Funk / MTG",
+        "funk-mtg": "Funk / MTG",
+        "funk / mtg": "Funk / MTG",
+        "pagode": "Pagode",
+        "piseiro": "Piseiro / Forró",
+        "forro": "Piseiro / Forró",
+        "piseiro / forró": "Piseiro / Forró",
+        "pop-br": "Pop BR / Eletrônica",
+        "pop-internacional": "Pop Internacional",
+        "trap": "Trap / Rap",
+        "rap": "Trap / Rap"
+      };
+
+      const rawAno = (params.get("ano") || "").trim().toLowerCase();
+      const rawGenero = (params.get("genero") || "").trim().toLowerCase();
+      const rawMetrica = (params.get("metrica") || "").trim().toLowerCase();
+      const rawPalavra = (params.get("palavra") || "").trim().toLowerCase();
+      const customTitle = (params.get("titulo") || "").trim();
+
+      let currentPeriod = periods.includes(rawAno) ? rawAno : "geral";
+      let currentGenre = GENRE_SLUGS[rawGenero] || (Object.keys(GENRE_COLORS).find((g) => g.toLowerCase() === rawGenero) || "todos");
+      let currentMetric = rawMetrica === "musicas" ? "musicas" : "freq";
+      let selectedWord = rawPalavra || null;
       let hoveredWord = null;
       let showAllSongs = false;
       let currentItems = [];
@@ -1087,6 +1125,9 @@
       let logicalW = 600;
       let logicalH = 380;
       let lastRenderedWidth = 0;
+
+      // Sincroniza estado inicial dos botões de métrica caso venha ?metrica=musicas
+      metricBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.metric === currentMetric)));
 
       // Setas sutis + fade nas bordas (apenas quando realmente há itens fora da tela)
       function updateYearScrollCues() {
@@ -1473,8 +1514,9 @@
         const periodLabel = currentPeriod === "geral" ? "2017–2026" : currentPeriod;
         const genreLabel = currentGenre === "todos" ? "Todos os gêneros" : currentGenre;
         periodSummary.textContent = `${periodLabel} · ${genreLabel} · ${tracks.length} música(s)`;
-        mainHeading.textContent =
-          currentGenre === "todos"
+        mainHeading.textContent = customTitle
+          ? customTitle
+          : currentGenre === "todos"
             ? currentPeriod === "geral"
               ? "O que o Brasil mais cantou de 2017 a 2026"
               : `Palavras mais cantadas no Spotify Brasil em ${currentPeriod}`
